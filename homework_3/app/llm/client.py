@@ -36,7 +36,7 @@ class ChatClient:
     def __init__(self, base_url: str, *, api_key: str | None = None,
                  timeout: float = 45, max_attempts: int = 3,
                  token_field: str = "max_tokens", temperature: float | None = None,
-                 cache_path: Path | None = None, cache_scope: str = "") -> None:
+                 cache_path: Path | None = None, cache_scope: str = "", json_mode: bool = False) -> None:
         if not math.isfinite(timeout) or timeout <= 0 or max_attempts < 1:
             raise ValueError("Timeout and number of attempts must be positive")
         if token_field not in {"max_tokens", "max_completion_tokens"}:
@@ -49,6 +49,7 @@ class ChatClient:
         self.max_attempts = max_attempts
         self.token_field = token_field
         self.temperature = temperature
+        self.json_mode = json_mode
         self.cache_path = cache_path
         self.cache_scope = cache_scope
         self._opener = build_opener(_NoRedirect())
@@ -64,6 +65,8 @@ class ChatClient:
         payload = {"model": model, "messages": messages, self.token_field: max_output_tokens}
         if self.temperature is not None:
             payload["temperature"] = self.temperature
+        if self.json_mode:
+            payload["response_format"] = {"type": "json_object"}
         body = json.dumps(payload, ensure_ascii=False, sort_keys=True, allow_nan=False).encode()
         identity = json.dumps([self.endpoint, self.cache_scope]).encode()
         cache_key = hashlib.sha256(identity + b"\0" + body).hexdigest()

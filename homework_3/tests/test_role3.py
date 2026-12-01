@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import tempfile
 import unittest
 from dataclasses import asdict
@@ -9,12 +10,15 @@ from urllib.error import HTTPError
 
 import numpy as np
 
+from app import role3
 from app.assistants.base import BaselineAssistant, RagAssistant
 from app.contracts import Chunk, GenerationResult, QARequest, SourceSpan
 from app.llm.client import ChatClient
 from app.llm.generation import AnswerGenerator
 from app.retrieval.search import BM25Retriever, ChunkStore, DenseRetriever, HybridRetriever
 from app.role3 import Role3Factory, build_assistant
+from benchmark.runner import run
+from benchmark.schema import BenchmarkItem
 
 
 def chunk(key, page, text):
@@ -122,6 +126,59 @@ class Role3Test(unittest.TestCase):
                     encoder.assert_called_once()
                     reranker.assert_called_once()
 
+    def test_team_runner_scores_timeline_for_all_role3_systems(self):
+        systems = ("dense", "hybrid_rerank", "llm_baseline_1", "llm_baseline_2", "parent_child")
+        order = ["start", "finish"]
+        item = BenchmarkItem(id="timeline", dataset_id="D4", split="dev", group_id="timeline",
+                             question="Что произошло с ZX37?",
+                             task_payload={"events": [{"id": "finish"}, {"id": "start"}]},
+                             reference_structured={"order": order}, review_status="approved")
+        item.validate(require_review=True)
+
+        def completion(messages, **kwargs):
+            self.assertIn('{"order":', messages[0]["content"])
+            request = json.loads(messages[-1]["content"])
+            self.assertEqual(request["task_payload"], item.task_payload)
+            records = request.get("evidence", [])
+            answer = "Восстановлен порядок событий."
+            citations = [{"source_ids": [records[0]["id"]]}] if records else []
+            # Keep accepting the previous response format so its cached results remain usable.
+            value = {"answer": answer, "abstained": False, "structured_answer": order, "citations": citations}
+            return GenerationResult(json.dumps(value))
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            path = root / "chunks.jsonl"
+            path.write_text("\n".join(json.dumps(asdict(chunk)) for chunk in self.store.chunks.values()))
+            (root / "manifest.json").write_text(json.dumps({"corpus_version": "test-corpus"}))
+            env = {"QA_LLM_BASE_URL": "https://example.invalid/v1", "QA_LLM_MODEL": "fixture-1",
+                   "QA_BASELINE_2_MODEL": "fixture-2", "QA_CHUNKS_PATH": str(path), "QA_CACHE_DIR": ""}
+            self.addCleanup(role3._benchmark_factory.cache_clear)
+            with (patch.dict(os.environ, env, clear=True),
+                  patch("app.role3.E5Encoder", return_value=FixtureEncoder()) as encoder,
+                  patch("app.role3.CrossEncoderReranker", return_value=FixtureReranker()),
+                  patch.object(ChatClient, "generate", side_effect=completion)):
+                manifest = run([item], systems, role3, root, run_id="role3-test")
+                encoder.assert_called_once()
+            rows = [json.loads(line) for line in (root / manifest["files"]["scores"]).read_text().splitlines()]
+            self.assertEqual({row["system_id"] for row in rows}, set(systems))
+            self.assertTrue(all(not row["error"] and row["timeline_exact_order"] == 1 for row in rows))
+            predictions = [json.loads(line) for line in (root / manifest["files"]["predictions"]).read_text().splitlines()]
+            self.assertEqual([prediction["corpus_version"] for prediction in predictions],
+                             ["test-corpus", "test-corpus", None, None, "test-corpus"])
+            for prediction in predictions:
+                if prediction["corpus_version"]:
+                    self.assertEqual(prediction["citations"][0]["claim"], prediction["answer"])
+
+    def test_timeline_with_non_list_order_becomes_a_response_error(self):
+        request = QARequest("timeline", "Что произошло?", task_payload={"events": [{"id": "first"}]})
+        response = {"answer": "Порядок событий", "abstained": False, "structured_answer": {"order": None}}
+        client = FixtureLLM()
+        with patch.object(client, "generate", return_value=GenerationResult(json.dumps(response))):
+            result = BaselineAssistant("llm_baseline_1", AnswerGenerator(client, "fixture")).answer(request)
+        self.assertEqual(result.error.code, "answer_format")
+        self.assertIsNone(result.structured_answer)
+
     def test_provider_retry_cache_usage_and_authentication(self):
         payload = {"choices": [{"message": {"content": "answer"}, "finish_reason": "stop"}],
                    "usage": {"prompt_tokens": 7, "completion_tokens": 3, "total_tokens": 10}}
@@ -129,7 +186,7 @@ class Role3Test(unittest.TestCase):
         messages = [{"role": "user", "content": "вопрос"}]
         with tempfile.TemporaryDirectory() as temp:
             cache = Path(temp) / "llm.sqlite3"
-            options = {"cache_path": cache, "token_field": "max_completion_tokens"}
+            options = {"cache_path": cache, "token_field": "max_completion_tokens", "json_mode": True}
             chat = ChatClient("https://example.invalid/v1", api_key="test-key", **options)
             rate_limit = HTTPError(chat.endpoint, 429, "rate limit", {}, io.BytesIO())
             responses = [rate_limit, io.BytesIO(json.dumps(payload).encode())]
@@ -139,7 +196,9 @@ class Role3Test(unittest.TestCase):
                 sent = http.call_args.args[0]
                 self.assertEqual(sent.full_url, "https://example.invalid/v1/chat/completions")
                 self.assertEqual(sent.get_header("Authorization"), "Bearer test-key")
-                self.assertEqual(json.loads(sent.data)["max_completion_tokens"], 60)
+                payload_sent = json.loads(sent.data)
+                self.assertEqual(payload_sent["max_completion_tokens"], 60)
+                self.assertEqual(payload_sent["response_format"], {"type": "json_object"})
                 self.assertEqual(result.attempts, 2)
                 self.assertEqual(result.usage.total_tokens, 10)
             next_client = ChatClient("https://example.invalid/v1", **options)

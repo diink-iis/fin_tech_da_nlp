@@ -1,8 +1,9 @@
 """Single entry point to all compared systems for the UI, the benchmark runner and checks.
 
-A1/A2/B1/B2 come from role 3 (`app.role3`). A3–A5 are connected by role 4 through an
-extension module (by default `app.role4`) that defines `register(registry)` and calls
-`registry.add_builder(system_id, builder)`. See docs/ROLE5.md.
+Every system listed in `app.role3.SYSTEMS` (A1/A2/B1/B2 of role 3 and A3–A5 of role 4) is
+built by the shared `Role3Factory`, which gets the parent sections for A3 from the settings.
+An optional extension module (by default `app.role4`) may define `register(registry)` and call
+`registry.add_builder(system_id, builder)` to add or replace a system. See docs/ROLE5.md.
 """
 
 import importlib
@@ -122,8 +123,10 @@ class Registry:
         base_env = dict(runtime_env() if env is None else env)
         self.settings = settings or load_settings(base_env)
         self.env = self.settings.assistant_env(base_env)
+        parents = self.settings.parents_path if self.settings.parents_path.is_file() else None
         self.factory = role3.Role3Factory(chunks_path=self.settings.chunks_path,
-                                          corpus_version=self.settings.corpus_version, env=self.env)
+                                          corpus_version=self.settings.corpus_version, env=self.env,
+                                          parents_path=parents)
         self.context = BuildContext(self)
         self._builders: dict[str, Builder] = {key: _role3_builder for key in role3.SYSTEMS}
         self._assistants: dict[str, Assistant] = {}

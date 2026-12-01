@@ -53,6 +53,11 @@ class FixtureChat:
 
     def generate(self, messages, *, model, max_output_tokens):
         body = json.loads(messages[-1]["content"])
+        system = messages[0]["content"]
+        if "поисковых запроса" in system:  # A4 decomposition
+            return GenerationResult(json.dumps({"queries": [body["question"], "runway overrun"]}), TokenUsage(3, 2, 5))
+        if "достаточно ли evidence" in system:  # A5 sufficiency check
+            return GenerationResult(json.dumps({"sufficient": True, "rewrite": None}), TokenUsage(3, 2, 5))
         FixtureChat.calls.append((model, body))
         evidence = body.get("evidence")
         answer = evidence[0]["text"] if evidence else "Ответ по памяти модели."
@@ -119,7 +124,8 @@ class IntegrationTest(unittest.TestCase):
         self.assertFalse(dense.available)
         self.assertIn("QA_LLM_BASE_URL", dense.reason)
         self.assertTrue(dense.searchable)
-        self.assertIn("участник 4", registry.status("parent_child").reason)
+        self.assertIn("QA_LLM_BASE_URL", registry.status("parent_child").reason)
+        self.assertFalse(registry.status("parent_child").searchable)
         same = self.registry(env={**LLM_ENV, "QA_BASELINE_2_MODEL": "model-main"})
         self.assertIn("разные модели", same.status("llm_baseline_2").reason)
         self.assertTrue(all(self.registry().status(key).available
@@ -151,6 +157,25 @@ class IntegrationTest(unittest.TestCase):
                                 registry.lookup_chunk)
         self.assertEqual([view.rank for view in shown], [1, 2])
 
+    def test_role4_systems_answer_through_registry_with_parent_sections(self):
+        registry = self.registry()
+        pages = PageStore(registry.settings.pages_path)
+        for system_id, stage in (("parent_child", "parent_expansion"), ("multi_hop", "subqueries"),
+                                 ("verified_retrieval", "verification_decision")):
+            self.assertTrue(registry.status(system_id).available)
+            response = registry.ask(system_id, "Какова вероятная причина?")
+            self.assertIsNone(response.error, response.error)
+            self.assertIn(stage, [step.get("stage") for step in response.trace])
+            views = citation_views(response, registry.settings, pages, registry.lookup_chunk)
+            self.assertTrue(views)
+            self.assertEqual(views[0].text, PAGES[(views[0].doc_id, views[0].pages[0])])
+        a3 = registry.ask("parent_child", "Какова вероятная причина?")
+        expansion = [step for step in a3.trace if step.get("stage") == "parent_expansion"]
+        self.assertEqual(expansion[0]["reason"], "expanded")  # parents.jsonl reached A3 via settings
+        self.assertTrue(a3.citations[0].chunk_id.endswith(":s"))
+        self.assertIsNotNone(registry.lookup_chunk(a3.citations[0].chunk_id))
+        self.assertEqual(registry.ask("multi_hop", "Q").usage.total_tokens, 20)  # control + answer calls
+
     def test_baselines_use_two_models_and_no_documents(self):
         registry = self.registry()
         for system_id in ("llm_baseline_1", "llm_baseline_2"):
@@ -178,7 +203,6 @@ class IntegrationTest(unittest.TestCase):
             registry = self.registry(extensions=("fixture_role4", "fixture_broken", "fixture_absent"))
         self.assertTrue(registry.status("parent_child").available)
         self.assertEqual(list(registry.extension_errors), ["fixture_broken"])
-        self.assertIn("участник 4", registry.status("multi_hop").reason)
         response = registry.ask("parent_child", "Какова вероятная причина?")
         self.assertIsNone(response.error)
         self.assertEqual(response.system_id, "parent_child")
@@ -242,13 +266,16 @@ class IntegrationTest(unittest.TestCase):
                           review_status="approved"),
         ]
         out = self.root / "results" / "benchmark"
-        with patch.object(benchmark_adapter, "_registry", self.registry()):
-            manifest = run(items, ["dense", "llm_baseline_1", "multi_hop"], benchmark_adapter, out)
+        no_b2 = self.registry(env={**LLM_ENV, "QA_BASELINE_2_MODEL": ""})
+        with patch.object(benchmark_adapter, "_registry", no_b2):
+            manifest = run(items, ["dense", "llm_baseline_2", "multi_hop"], benchmark_adapter, out)
         (found,) = list_runs(self.root / "results")
         self.assertEqual(found.run_id, manifest["run_id"])
         table = {(row["system_id"], row["dataset_id"]): row for row in found.rows}
         self.assertEqual(len(table), 6)
-        self.assertEqual(table[("multi_hop", "D1")]["n_errors"], 1)  # not connected yet → error, not refusal
+        self.assertEqual(table[("llm_baseline_2", "D1")]["n_errors"], 1)  # not configured → error, not refusal
+        self.assertEqual(table[("llm_baseline_2", "D3")]["refusal_tp"], 0)
+        self.assertEqual(table[("multi_hop", "D1")]["n_errors"], 0)
         self.assertEqual(table[("dense", "D1")]["n_errors"], 0)
         self.assertIn("refusal_recall", table[("dense", "D3")])
         self.assertIn("commit", found.missing_links)

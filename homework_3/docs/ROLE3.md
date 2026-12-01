@@ -28,6 +28,11 @@ Chat Completions API (например, `https://provider.example/v1`). Укаж
 Параметр ограничения ответа по умолчанию `max_tokens`. Его можно заменить на
 `max_completion_tokens` через `QA_LLM_TOKEN_FIELD` или `QA_BASELINE_2_TOKEN_FIELD`.
 `QA_LLM_TEMPERATURE` опционален. Если не задан, применяется настройка провайдера.
+Для провайдера с поддержкой JSON-режима можно установить `QA_LLM_JSON_MODE=1`.
+Если бейзлайн подключён к другому провайдеру, его режим настраивается через
+`QA_BASELINE_1_JSON_MODE` или `QA_BASELINE_2_JSON_MODE`. Локальный Ollama с уже
+установленными моделями можно подключить через `QA_LLM_BASE_URL=http://127.0.0.1:11434/v1`
+и `QA_LLM_JSON_MODE=1`. [Поддержка JSON в Ollama](https://docs.ollama.com/api/openai-compatibility#v1-chat-completions)
 
 ```bash
 python -m app.role3 --system dense --chunks data/chunks.jsonl \
@@ -63,6 +68,12 @@ python -m app.role3 --system hybrid_rerank --search-only --chunks data/chunks.js
 
 ## Подключение к другим модулям
 
+- Командный скрипт оценки подключается к `app.role3` через `make_assistant(system_id)`.
+  Он использует `data/chunks.jsonl` и читает версию корпуса из соседнего `manifest.json`.
+  Для другой папки задайте `QA_CHUNKS_PATH`. При отсутствии манифеста укажите `QA_CORPUS_VERSION`.
+  Для A3 адаптер использует соседний `parents.jsonl` или файл из `QA_PARENTS_PATH`.
+- Ответ D4 передаёт порядок событий как `structured_answer={"order": [...]}`. Ответ D5
+  передаёт объект с запрошенными полями сравнения.
 - Для UI и бенчмарка создайте `Role3Factory(chunks_path=..., corpus_version=...)` из `app.role3`,
   затем вызовите `factory.build_assistant(system_id)` для каждой системы. A1 и A2 разделяют
   один векторный индекс. Переиспользуйте ассистентов для `answer(QARequest(...))`.
@@ -76,7 +87,8 @@ python -m app.role3 --system hybrid_rerank --search-only --chunks data/chunks.js
 - `retrieved_chunks` содержит финальное ранжирование. Промежуточные выдачи A2 доступны в
   `trace[].intermediate_hits`. `context_spans` показывает, что реально вошло в запрос,
   а `citations[].spans` указывает на страницы и диапазоны подтверждающих фрагментов.
-  Код проверяет ссылки на переданный контекст. Смысловую поддержку утверждений оценивает бенчмарк.
+  Если модель указала только ID источника, ссылка относится ко всему ответу, иначе к указанной
+  фразе. Код проверяет ссылки на переданный контекст. Смысловую поддержку оценивает бенчмарк.
 - SQLite хранит ответы API, NumPy-кэш хранит эмбеддинги корпуса. По умолчанию оба лежат
   в `.qa-cache/`. Пустой `QA_CACHE_DIR` отключает кэш. Для замеров свежих запросов выключите
   кэш ответов или задайте отдельный `QA_CACHE_SCOPE`. В `trace` отмечается попадание в кэш,
@@ -84,6 +96,15 @@ python -m app.role3 --system hybrid_rerank --search-only --chunks data/chunks.js
 - В первой реализации BM25 ищет совпадающие словоформы. На русских запросах к английским
   отчётам он помогает с номерами рейсов, кодами и общими терминами. Качество RU → EN
   нужно измерить на реальных отчётах.
+
+После настройки моделей и получения проверенных датасетов запускайте оценку из `homework_3`.
+Укажите существующие JSONL-файлы вместо путей в примере. Для D4 и D5 добавьте их отдельными аргументами.
+
+```bash
+python -m benchmark.runner data/benchmark/test/d1.jsonl data/benchmark/test/d2.jsonl \
+  data/benchmark/test/d3.jsonl --adapter app.role3 \
+  --systems dense,hybrid_rerank,llm_baseline_1,llm_baseline_2 --out results/role3
+```
 
 ## Пилот поиска на одном отчёте
 
@@ -102,3 +123,10 @@ python -m app.role3 --system hybrid_rerank --search-only --chunks data/chunks.js
 MMARCO MiniLM `1427fd652930e4ba29e8149678df786c240d8825`. Обе версии пропустили заданную
 формулировку в вопросе о виде птиц. Размер выборки и способ разметки ограничивают выводы.
 Пилот проверяет поиск, ответы LLM и официальный командный бенчмарк оцениваются отдельно.
+
+## Сквозная проверка с командным корпусом
+
+Командный скрипт оценки запустил все четыре системы на одном контрольном вопросе к
+корпусу из ветки `hw3_corpus` (`8509cbd`, 6 отчётов и 4 959 фрагментов). A1, A2 и B1
+использовали локальную `qwen2.5:7b`, B2 — `qwen2.5:3b`. Все четыре вернули ответы,
+а A1 и A2 указали страницы PDF. Это проверка подключения и формата ответа на одном вопросе.
