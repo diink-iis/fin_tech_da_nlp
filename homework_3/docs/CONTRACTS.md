@@ -86,6 +86,16 @@ class LLMClient(Protocol):
 - `usage` учитывает все LLM-вызовы системы, включая разбиение запроса и проверку контекста;
   неизвестное значение оставляется `null`, а не нулём.
 
+### Реестр систем
+
+`app/registry.py` — единая точка входа для UI, runner и проверок. Идентификаторы:
+`dense` (A1), `hybrid_rerank` (A2), `parent_child` (A3), `multi_hop` (A4),
+`verified_retrieval` (A5), `llm_baseline_1` (B1), `llm_baseline_2` (B2).
+`Registry.ask(system_id, question, ...)` всегда возвращает `QAResponse`. Если система
+не настроена, в ответе будет код `system_unavailable`. Если ассистент упал, код `internal_error`.
+A3–A5 подключаются функцией `register(registry)` в `app/role4.py`,
+см. [ROLE5.md](ROLE5.md#как-подключить-a3a5-участник-4).
+
 ## 4. Артефакты оценки
 
 `run_id` связывает:
@@ -96,6 +106,10 @@ class LLMClient(Protocol):
 3. `scores.jsonl`: метрики, пояснения judge, версия judge-промпта и статус проверки.
 4. `summary.csv`: строки `system_id × dataset_id`, число заданий, успехов/ошибок,
    применимые метрики, задержка и расход токенов.
+
+Runner участника 2 получает системы через `--adapter app.benchmark_adapter` и пишет
+артефакты в `results/benchmark/` с префиксом `<run_id>_`. UI читает этот формат и
+папки `results/<run_id>/` с `summary.csv`, см. [ROLE5.md](ROLE5.md).
 
 Ключ кэша включает версию вопроса, систему, модель, конфигурацию, версии корпуса,
 индекса и промптов. Кэш judge дополнительно зависит от ответа, эталона и модели судьи.

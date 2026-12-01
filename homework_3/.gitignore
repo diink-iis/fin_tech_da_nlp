@@ -1,1 +1,5 @@
 .qa-cache/
+.venv/
+.env
+__pycache__/
+data/pdfs/
