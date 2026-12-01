@@ -7,7 +7,7 @@ import os
 import sys
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
-from functools import cached_property
+from functools import cache, cached_property
 from pathlib import Path
 from uuid import uuid4
 
@@ -132,6 +132,7 @@ class Role3Factory:
         api_url = env.get("QA_LLM_BASE_URL", "").strip()
         api_key = env.get("QA_LLM_API_KEY") or None
         token_field = env.get("QA_LLM_TOKEN_FIELD", "max_tokens")
+        json_mode = env.get("QA_LLM_JSON_MODE", "0")
         temperature = env.get("QA_LLM_TEMPERATURE", "").strip()
         if prefix:
             specific_url = env.get(f"{prefix}_BASE_URL", "").strip()
@@ -141,10 +142,14 @@ class Role3Factory:
                 api_url = specific_url
             api_key = env.get(f"{prefix}_API_KEY") or api_key
             token_field = env.get(f"{prefix}_TOKEN_FIELD") or token_field
+            json_mode = env.get(f"{prefix}_JSON_MODE") or json_mode
         if not api_url:
             raise ValueError("Set QA_LLM_BASE_URL or the baseline-specific API URL")
+        if json_mode not in {"0", "1"}:
+            raise ValueError("JSON mode must be 0 or 1")
         scope = json.dumps([env.get("QA_CACHE_SCOPE", ""), system_id, retrieval_scope])
         client = ChatClient(api_url, api_key=api_key, token_field=token_field,
+                            json_mode=json_mode == "1",
                             temperature=float(temperature) if temperature else None,
                             timeout=float(env.get("QA_LLM_TIMEOUT", "45")),
                             max_attempts=int(env.get("QA_LLM_ATTEMPTS", "3")),
@@ -161,6 +166,30 @@ def build_assistant(system_id: str, *, chunks_path: Path | None = None,
     """Create one system. Use a Role3Factory when building multiple systems."""
     return Role3Factory(chunks_path=chunks_path, corpus_version=corpus_version,
                         env=env).build_assistant(system_id)
+
+
+@cache
+def _benchmark_factory(use_corpus: bool) -> Role3Factory:
+    if not use_corpus:
+        return Role3Factory()
+    chunks_path = Path(os.environ.get("QA_CHUNKS_PATH") or "data/chunks.jsonl")
+    corpus_version = os.environ.get("QA_CORPUS_VERSION", "").strip()
+    if not corpus_version:
+        manifest_path = chunks_path.with_name("manifest.json")
+        try:
+            corpus_version = json.loads(manifest_path.read_text(encoding="utf-8"))["corpus_version"]
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            raise ValueError(f"Set QA_CORPUS_VERSION or supply a manifest at {manifest_path}") from exc
+        if not isinstance(corpus_version, str) or not corpus_version.strip():
+            raise ValueError(f"Invalid corpus_version in {manifest_path}")
+    return Role3Factory(chunks_path=chunks_path, corpus_version=corpus_version)
+
+
+def make_assistant(system_id: str) -> Assistant:
+    """Adapter entry point for the team benchmark runner."""
+    if system_id not in SYSTEMS:
+        raise ValueError(f"Unknown assistant: {system_id}")
+    return _benchmark_factory(system_id in {"dense", "hybrid_rerank"}).build_assistant(system_id)
 
 
 def main() -> int:
