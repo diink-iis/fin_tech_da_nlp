@@ -1,4 +1,5 @@
-# Everything needed to run the app, the checks and the corpus build (Python 3.12).
+# Everything needed to run the app, the checks, the benchmark and the corpus build (Python 3.12).
 -r requirements-role1.txt
+-r requirements-role2.txt
 -r requirements-role3.txt
 streamlit>=1.45,<2

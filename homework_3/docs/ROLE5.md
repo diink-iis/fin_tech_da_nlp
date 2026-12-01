@@ -36,7 +36,7 @@ streamlit run app/ui.py
 ```bash
 python -m app.check --search   # загрузить модели поиска и проверить A1/A2
 python -m app.check --live     # задать проверочный вопрос каждой готовой системе (тратит токены)
-python -m unittest discover -s tests -v
+python -m pytest tests          # все тесты, включая тесты роли 2
 ```
 
 ## Что умеет интерфейс
