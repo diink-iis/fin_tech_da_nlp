@@ -71,6 +71,7 @@ python -m app.role3 --system hybrid_rerank --search-only --chunks data/chunks.js
 - Командный скрипт оценки подключается к `app.role3` через `make_assistant(system_id)`.
   Он использует `data/chunks.jsonl` и читает версию корпуса из соседнего `manifest.json`.
   Для другой папки задайте `QA_CHUNKS_PATH`. При отсутствии манифеста укажите `QA_CORPUS_VERSION`.
+  Для A3 адаптер использует соседний `parents.jsonl` или файл из `QA_PARENTS_PATH`.
 - Ответ D4 передаёт порядок событий как `structured_answer={"order": [...]}`. Ответ D5
   передаёт объект с запрошенными полями сравнения.
 - Для UI и бенчмарка создайте `Role3Factory(chunks_path=..., corpus_version=...)` из `app.role3`,

@@ -12,13 +12,14 @@ from pathlib import Path
 from uuid import uuid4
 
 from .assistants.base import BaselineAssistant, RagAssistant
+from .assistants.advanced import AdvancedAssistant, SYSTEMS as ADVANCED_SYSTEMS
 from .contracts import Assistant, Chunk, QAError, QARequest, Retriever, SourceSpan
 from .llm.client import ChatClient
 from .llm.generation import AnswerGenerator
 from .retrieval.models import E5_MODEL, RERANKER_MODEL, CrossEncoderReranker, E5Encoder
 from .retrieval.search import BM25Retriever, ChunkStore, DenseRetriever, HybridRetriever
 
-SYSTEMS = ("dense", "hybrid_rerank", "llm_baseline_1", "llm_baseline_2")
+SYSTEMS = ("dense", "hybrid_rerank", "llm_baseline_1", "llm_baseline_2") + ADVANCED_SYSTEMS
 
 
 def _read_chunks(raw: bytes) -> list[Chunk]:
@@ -44,12 +45,13 @@ class _SearchIndex:
 
 
 class Role3Factory:
-    """Create the four systems against a shared, lazily loaded search index."""
+    """Create all systems against a shared, lazily loaded search index."""
 
     def __init__(self, *, chunks_path: Path | None = None, corpus_version: str | None = None,
-                 env: Mapping[str, str] | None = None):
+                 env: Mapping[str, str] | None = None, parents_path: Path | None = None):
         self.env = dict(os.environ if env is None else env)
         self.chunks_path = chunks_path
+        self.parents_path = parents_path or (Path(self.env["QA_PARENTS_PATH"]) if self.env.get("QA_PARENTS_PATH") else None)
         self.corpus_version = corpus_version
         cache_setting = self.env.get("QA_CACHE_DIR", ".qa-cache")
         self.cache_dir = Path(cache_setting) if cache_setting else None
@@ -117,10 +119,27 @@ class Role3Factory:
 
         top_k = int(env.get("QA_TOP_K", "6"))
         scope = [self.index_version, top_k]
-        if system_id == "hybrid_rerank":
+        if system_id in ("hybrid_rerank", "multi_hop", "verified_retrieval"):
             scope.extend([env.get("QA_HYBRID_CANDIDATES", "24"),
                           env.get("QA_RERANKER_MODEL", RERANKER_MODEL),
                           env.get("QA_RERANKER_REVISION")])
+        if system_id in ADVANCED_SYSTEMS:
+            parents = []
+            index_version = self.index_version
+            if system_id == "parent_child" and self.parents_path is not None:
+                raw = self.parents_path.read_bytes()
+                parents = _read_chunks(raw)
+                index_version = "sha256:" + hashlib.sha256(index_version.encode() + b"\0" + raw).hexdigest()
+            control_tokens = int(env.get("QA_ROLE4_CONTROL_TOKENS", "320"))
+            max_seconds = float(env.get("QA_ROLE4_MAX_SECONDS", "180"))
+            scope.extend(["role4-v1", index_version, control_tokens, str(max_seconds)])
+            retriever = self.retriever("dense" if system_id == "parent_child" else "hybrid_rerank")
+            if isinstance(retriever, HybridRetriever) and not 1 <= top_k <= retriever.candidates:
+                raise ValueError("Invalid final retrieval limit")
+            generator = self._generator(system_id, model, None, retrieval_scope=scope)
+            return AdvancedAssistant(system_id, retriever, self.store, generator, parents=parents,
+                                     corpus_version=self.corpus_version, index_version=index_version,
+                                     top_k=top_k, control_tokens=control_tokens, max_seconds=max_seconds)
         generator = self._generator(system_id, model, None, retrieval_scope=scope)
         retriever = self.retriever(system_id)
         return RagAssistant(system_id, retriever, self.store, generator,
@@ -162,10 +181,10 @@ class Role3Factory:
 
 def build_assistant(system_id: str, *, chunks_path: Path | None = None,
                     corpus_version: str | None = None,
-                    env: Mapping[str, str] | None = None) -> Assistant:
+                    env: Mapping[str, str] | None = None, parents_path: Path | None = None) -> Assistant:
     """Create one system. Use a Role3Factory when building multiple systems."""
     return Role3Factory(chunks_path=chunks_path, corpus_version=corpus_version,
-                        env=env).build_assistant(system_id)
+                        env=env, parents_path=parents_path).build_assistant(system_id)
 
 
 @cache
@@ -182,14 +201,17 @@ def _benchmark_factory(use_corpus: bool) -> Role3Factory:
             raise ValueError(f"Set QA_CORPUS_VERSION or supply a manifest at {manifest_path}") from exc
         if not isinstance(corpus_version, str) or not corpus_version.strip():
             raise ValueError(f"Invalid corpus_version in {manifest_path}")
-    return Role3Factory(chunks_path=chunks_path, corpus_version=corpus_version)
+    parents_path = chunks_path.with_name("parents.jsonl")
+    if os.environ.get("QA_PARENTS_PATH") or not parents_path.is_file():
+        parents_path = None
+    return Role3Factory(chunks_path=chunks_path, corpus_version=corpus_version, parents_path=parents_path)
 
 
 def make_assistant(system_id: str) -> Assistant:
     """Adapter entry point for the team benchmark runner."""
     if system_id not in SYSTEMS:
         raise ValueError(f"Unknown assistant: {system_id}")
-    return _benchmark_factory(system_id in {"dense", "hybrid_rerank"}).build_assistant(system_id)
+    return _benchmark_factory(not system_id.startswith("llm_baseline_")).build_assistant(system_id)
 
 
 def main() -> int:
@@ -197,6 +219,7 @@ def main() -> int:
     parser.add_argument("--system", required=True, choices=SYSTEMS)
     parser.add_argument("--question", required=True)
     parser.add_argument("--chunks", type=Path)
+    parser.add_argument("--parents", type=Path, help="optional parent sections JSONL for A3")
     parser.add_argument("--corpus-version")
     parser.add_argument("--language", default="ru")
     parser.add_argument("--task-payload", type=json.loads, default=None)
@@ -207,7 +230,7 @@ def main() -> int:
         parser.error("--task-payload must be a JSON object")
     if not args.question.strip():
         parser.error("--question must not be empty")
-    factory = Role3Factory(chunks_path=args.chunks, corpus_version=args.corpus_version)
+    factory = Role3Factory(chunks_path=args.chunks, corpus_version=args.corpus_version, parents_path=args.parents)
     try:
         if args.search_only:
             retriever = factory.retriever(args.system)

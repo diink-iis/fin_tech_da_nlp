@@ -127,6 +127,7 @@ class Role3Test(unittest.TestCase):
                     reranker.assert_called_once()
 
     def test_team_runner_scores_timeline_for_all_role3_systems(self):
+        systems = ("dense", "hybrid_rerank", "llm_baseline_1", "llm_baseline_2", "parent_child")
         order = ["start", "finish"]
         item = BenchmarkItem(id="timeline", dataset_id="D4", split="dev", group_id="timeline",
                              question="Что произошло с ZX37?",
@@ -157,16 +158,17 @@ class Role3Test(unittest.TestCase):
                   patch("app.role3.E5Encoder", return_value=FixtureEncoder()) as encoder,
                   patch("app.role3.CrossEncoderReranker", return_value=FixtureReranker()),
                   patch.object(ChatClient, "generate", side_effect=completion)):
-                manifest = run([item], role3.SYSTEMS, role3, root, run_id="role3-test")
+                manifest = run([item], systems, role3, root, run_id="role3-test")
                 encoder.assert_called_once()
             rows = [json.loads(line) for line in (root / manifest["files"]["scores"]).read_text().splitlines()]
-            self.assertEqual({row["system_id"] for row in rows}, set(role3.SYSTEMS))
+            self.assertEqual({row["system_id"] for row in rows}, set(systems))
             self.assertTrue(all(not row["error"] and row["timeline_exact_order"] == 1 for row in rows))
             predictions = [json.loads(line) for line in (root / manifest["files"]["predictions"]).read_text().splitlines()]
             self.assertEqual([prediction["corpus_version"] for prediction in predictions],
-                             ["test-corpus", "test-corpus", None, None])
-            for prediction in predictions[:2]:
-                self.assertEqual(prediction["citations"][0]["claim"], prediction["answer"])
+                             ["test-corpus", "test-corpus", None, None, "test-corpus"])
+            for prediction in predictions:
+                if prediction["corpus_version"]:
+                    self.assertEqual(prediction["citations"][0]["claim"], prediction["answer"])
 
     def test_timeline_with_non_list_order_becomes_a_response_error(self):
         request = QARequest("timeline", "Что произошло?", task_payload={"events": [{"id": "first"}]})
