@@ -1,0 +1,62 @@
+[
+  {
+    "doc_id": "aar1003",
+    "title": "US Airways 1549",
+    "source_url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1003.pdf",
+    "report_number": "AAR-10/03",
+    "incident_date": "2009-01-15",
+    "report_date": "2010-05-04",
+    "language": "en",
+    "status": "final"
+  },
+  {
+    "doc_id": "aar0003",
+    "title": "TWA 800",
+    "source_url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0003.pdf",
+    "report_number": "AAR-00/03",
+    "incident_date": "1996-07-17",
+    "report_date": "2000-08-23",
+    "language": "en",
+    "status": "final"
+  },
+  {
+    "doc_id": "aar1602",
+    "title": "Delta Air Lines 1086",
+    "source_url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1602.pdf",
+    "report_number": "AAR-16/02",
+    "incident_date": "2015-03-05",
+    "report_date": "2016-09-13",
+    "language": "en",
+    "status": "final"
+  },
+  {
+    "doc_id": "aar1901",
+    "title": "Ameristar 9363",
+    "source_url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1901.pdf",
+    "report_number": "AAR-19/01",
+    "incident_date": "2017-03-08",
+    "report_date": "2019-02-14",
+    "language": "en",
+    "status": "final"
+  },
+  {
+    "doc_id": "aar2105",
+    "title": "PenAir 3296",
+    "source_url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR2105.pdf",
+    "report_number": "AAR-21/05",
+    "incident_date": "2019-10-17",
+    "report_date": "2021-11-02",
+    "language": "en",
+    "status": "final"
+  },
+  {
+    "doc_id": "aar1402",
+    "title": "UPS 1354",
+    "source_url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1402.pdf",
+    "report_number": "AAR-14/02",
+    "incident_date": "2013-08-14",
+    "report_date": "2014-09-09",
+    "language": "en",
+    "status": "final"
+  }
+]

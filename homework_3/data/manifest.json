@@ -1,0 +1,172 @@
+{
+  "corpus_version": "sha256:1bba001e1e78dab59671001766e6201232da99667984165e620dfe5dfeec077e",
+  "normalization": "nfkc-lines-v1",
+  "pymupdf": "1.26.5",
+  "documents": [
+    {
+      "doc_id": "aar1003",
+      "title": "US Airways 1549",
+      "source_url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1003.pdf",
+      "report_number": "AAR-10/03",
+      "incident_date": "2009-01-15",
+      "report_date": "2010-05-04",
+      "language": "en",
+      "status": "final",
+      "sha256": "fe9e1733e8400f3ea9ce0832f36d934c829ac369e8a66765dc423d18973640ef",
+      "pdf_page_count": 213
+    },
+    {
+      "doc_id": "aar0003",
+      "title": "TWA 800",
+      "source_url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0003.pdf",
+      "report_number": "AAR-00/03",
+      "incident_date": "1996-07-17",
+      "report_date": "2000-08-23",
+      "language": "en",
+      "status": "final",
+      "sha256": "f04be5000ff8dec92229688856d550d9220c3256c193039008571786934c1158",
+      "pdf_page_count": 341
+    },
+    {
+      "doc_id": "aar1602",
+      "title": "Delta Air Lines 1086",
+      "source_url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1602.pdf",
+      "report_number": "AAR-16/02",
+      "incident_date": "2015-03-05",
+      "report_date": "2016-09-13",
+      "language": "en",
+      "status": "final",
+      "sha256": "e5ec2ee11fb4e0c09d48714548cedb37d9ac70dbe5cd4feb6eb8e006f5397a40",
+      "pdf_page_count": 170
+    },
+    {
+      "doc_id": "aar1901",
+      "title": "Ameristar 9363",
+      "source_url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1901.pdf",
+      "report_number": "AAR-19/01",
+      "incident_date": "2017-03-08",
+      "report_date": "2019-02-14",
+      "language": "en",
+      "status": "final",
+      "sha256": "cca54adbbb06ec707113bd708495185e2fa0a6ee8f86eac12d9680f40f0f121b",
+      "pdf_page_count": 150
+    },
+    {
+      "doc_id": "aar2105",
+      "title": "PenAir 3296",
+      "source_url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR2105.pdf",
+      "report_number": "AAR-21/05",
+      "incident_date": "2019-10-17",
+      "report_date": "2021-11-02",
+      "language": "en",
+      "status": "final",
+      "sha256": "0433ceed756c6ee69d0604d88f8c5fc149f03bf3c16930c84b8605bc831e6ac5",
+      "pdf_page_count": 196
+    },
+    {
+      "doc_id": "aar1402",
+      "title": "UPS 1354",
+      "source_url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1402.pdf",
+      "report_number": "AAR-14/02",
+      "incident_date": "2013-08-14",
+      "report_date": "2014-09-09",
+      "language": "en",
+      "status": "final",
+      "sha256": "0d196026832f73438551d283d443cd99a44d1d27dbc397384d78c3272e61328d",
+      "pdf_page_count": 170
+    }
+  ],
+  "chunking": {
+    "size": 900,
+    "overlap": 150,
+    "parent_size": 3600
+  },
+  "statistics": {
+    "pages": 1240,
+    "children": 4959,
+    "parents": 2842,
+    "empty_pages": 1,
+    "short_pages": [
+      {
+        "doc_id": "aar1003",
+        "pdf_page": 2
+      },
+      {
+        "doc_id": "aar1003",
+        "pdf_page": 203
+      },
+      {
+        "doc_id": "aar1003",
+        "pdf_page": 204
+      },
+      {
+        "doc_id": "aar1003",
+        "pdf_page": 205
+      },
+      {
+        "doc_id": "aar1003",
+        "pdf_page": 206
+      },
+      {
+        "doc_id": "aar1003",
+        "pdf_page": 207
+      },
+      {
+        "doc_id": "aar1003",
+        "pdf_page": 208
+      },
+      {
+        "doc_id": "aar1003",
+        "pdf_page": 209
+      },
+      {
+        "doc_id": "aar1003",
+        "pdf_page": 210
+      },
+      {
+        "doc_id": "aar1003",
+        "pdf_page": 211
+      },
+      {
+        "doc_id": "aar1003",
+        "pdf_page": 212
+      },
+      {
+        "doc_id": "aar1003",
+        "pdf_page": 213
+      },
+      {
+        "doc_id": "aar0003",
+        "pdf_page": 2
+      },
+      {
+        "doc_id": "aar0003",
+        "pdf_page": 33
+      },
+      {
+        "doc_id": "aar0003",
+        "pdf_page": 71
+      },
+      {
+        "doc_id": "aar0003",
+        "pdf_page": 332
+      },
+      {
+        "doc_id": "aar2105",
+        "pdf_page": 193
+      },
+      {
+        "doc_id": "aar2105",
+        "pdf_page": 194
+      },
+      {
+        "doc_id": "aar1402",
+        "pdf_page": 23
+      },
+      {
+        "doc_id": "aar1402",
+        "pdf_page": 168
+      }
+    ]
+  }
+}
