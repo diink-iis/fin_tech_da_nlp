@@ -1,0 +1,12 @@
+{
+  "valid": true,
+  "item_count": 50,
+  "issues": [],
+  "dataset_counts": {
+    "D1": 10,
+    "D2": 10,
+    "D3": 10,
+    "D4": 10,
+    "D5": 10
+  }
+}
