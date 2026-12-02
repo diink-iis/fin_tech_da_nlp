@@ -65,6 +65,12 @@ class BenchmarkItem:
             if len(events) < 2: raise ValueError("D4 requires >=2 events")
             order = (self.reference_structured or {}).get("order") if isinstance(self.reference_structured, dict) else None
             if not order: raise ValueError("D4 reference_structured.order is required")
+            if require_review:
+                event_ids = [event["id"] for event in events]
+                if len(set(event_ids)) != len(event_ids) or sorted(order) != sorted(event_ids):
+                    raise ValueError("D4 order must contain each event ID exactly once")
+                if event_ids == order:
+                    raise ValueError("D4 event list must not reveal the reference order")
         if self.dataset_id == "D5":
             cases = self.task_payload.get("cases", [])
             if len(cases) != 2: raise ValueError("D5 requires exactly two cases")
@@ -81,7 +87,6 @@ def item_from_dict(d: dict[str, Any]) -> BenchmarkItem:
 def load_jsonl(path: str | Path, *, require_review: bool = False) -> list[BenchmarkItem]:
     p = Path(path)
     items = []
-    if not p.exists(): return items
     with p.open(encoding="utf-8") as f:
         for lineno, line in enumerate(f, 1):
             if not line.strip(): continue

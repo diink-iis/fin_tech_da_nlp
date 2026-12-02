@@ -22,58 +22,103 @@ def token_f1(prediction, reference):
     precision=overlap/len(p); recall=overlap/len(r)
     return 2*precision*recall/(precision+recall)
 
+def accepted_answers(item):
+    aliases = item.reference_structured.get("accepted_answers", []) if isinstance(item.reference_structured, dict) else []
+    return [answer for answer in [item.reference_answer, *aliases] if answer]
+
+
+def behavior_accuracy(item, prediction):
+    if prediction.get("error"):
+        return 0
+    abstained = bool(prediction.get("abstained"))
+    if item.expected_behavior == "refuse":
+        return int(abstained)
+    answer = prediction.get("answer")
+    expected = accepted_answers(item)
+    if expected:
+        return int(not abstained and any(exact_match(answer, candidate) for candidate in expected))
+    if item.expected_behavior == "correct_premise":
+        return None
+    return int(not abstained and bool(normalize_answer(answer)))
+
+
 def refusal_metrics(items, predictions):
-    eligible=[i for i in items if i.expected_behavior in ("refuse","correct_premise")]
-    controls=[i for i in items if i.expected_behavior == "answer"]
-    refused=lambda p: bool(p.get("abstained",False)) or p.get("behavior") in {"refuse","correct_premise"}
-    tp=sum(refused(predictions.get(i.id,{})) for i in eligible)
-    fn=len(eligible)-tp
-    fp=sum(refused(predictions.get(i.id,{})) for i in controls)
-    tn=len(controls)-fp
-    precision=tp/(tp+fp) if tp+fp else None
-    recall=tp/(tp+fn) if tp+fn else None
-    false_refusal_rate=fp/len(controls) if controls else None
-    return {"refusal_precision":precision,"refusal_recall":recall,"false_refusal_rate":false_refusal_rate,
-            "refusal_tp":tp,"refusal_fp":fp,"refusal_fn":fn,"refusal_tn":tn,
-            "refusal_denominator":len(eligible),"answer_control_denominator":len(controls)}
+    eligible = [item for item in items if item.expected_behavior == "refuse"]
+    controls = [item for item in items if item.expected_behavior != "refuse"]
+
+    def refused(item):
+        prediction = predictions.get(item.id, {})
+        return bool(prediction.get("abstained")) and not prediction.get("error")
+
+    tp = sum(refused(item) for item in eligible)
+    fn = len(eligible) - tp
+    answered_controls = [item for item in controls if not predictions.get(item.id, {}).get("error")]
+    fp = sum(refused(item) for item in answered_controls)
+    tn = len(answered_controls) - fp
+    precision = tp / (tp + fp) if tp + fp else None
+    recall = tp / len(eligible) if eligible else None
+    return {"refusal_precision": precision, "refusal_recall": recall,
+            "false_refusal_rate": fp / len(answered_controls) if answered_controls else None,
+            "refusal_tp": tp, "refusal_fp": fp, "refusal_fn": fn, "refusal_tn": tn,
+            "refusal_denominator": len(eligible), "answer_control_denominator": len(answered_controls)}
+
 
 def retrieval_metrics(item, prediction):
-    """Evidence groups are OR alternatives; groups are AND requirements. Dedup spans by doc/page/range."""
-    groups=item.evidence_groups or []
-    retrieved=prediction.get("context_spans") or prediction.get("citations") or []
-    def key(x):
-        if isinstance(x,dict):
-            spans=x.get("spans") or [x]
-            return {(s.get("doc_id"),s.get("pdf_page"),s.get("start_char"),s.get("end_char")) for s in spans if s.get("doc_id") and s.get("pdf_page")}
-        return set()
-    got=set()
-    for r in retrieved: got |= key(r)
-    relevant=set(); covered=0
-    for g in groups:
-        alt_keys=set()
-        for alt in g:
-            alt_keys |= {(alt.get("doc_id"),alt.get("pdf_page"),alt.get("start_char"),alt.get("end_char"))}
-        relevant |= alt_keys
-        if got & alt_keys: covered += 1
-    if not groups: return {"evidence_recall":None,"evidence_group_coverage":None,"evidence_group_count":0}
-    recall=covered/len(groups)
-    return {"evidence_recall":recall,"evidence_group_coverage":recall,"evidence_group_count":len(groups)}
+    """Cover an evidence alternative by page or by a containing context span."""
+    groups = item.evidence_groups or []
+    if not groups or prediction.get("system_id") in {"llm_baseline_1", "llm_baseline_2"}:
+        return {"evidence_recall": None, "evidence_group_coverage": None, "evidence_group_count": 0}
+    spans_by_page = {}
+    evidence = prediction.get("context_spans") or prediction.get("citations") or []
+    for entry in evidence:
+        for span in entry.get("spans") or [entry]:
+            page = (span["doc_id"], span["pdf_page"])
+            spans_by_page.setdefault(page, []).append((span.get("start_char"), span.get("end_char")))
+
+    def covered(alt):
+        spans = spans_by_page.get((alt["doc_id"], alt["pdf_page"]), [])
+        start, end = alt.get("start_char"), alt.get("end_char")
+        if start is None or end is None:
+            return bool(spans)
+        return any(a is not None and b is not None and a <= start and b >= end for a, b in spans)
+
+    count = sum(any(covered(alt) for alt in group) for group in groups)
+    recall = count / len(groups)
+    return {"evidence_recall": recall, "evidence_group_coverage": recall, "evidence_group_count": len(groups)}
+
 
 def structured_task_metrics(item, prediction):
-    pred=prediction.get("structured_answer")
-    ref=item.reference_structured
-    if not isinstance(pred,dict) or not isinstance(ref,dict): return {}
-    if item.dataset_id=="D4":
-        p=pred.get("order",[]); r=ref.get("order",[])
-        exact=int(p==r) if r else None
-        pairs=[(r[i],r[j]) for i in range(len(r)) for j in range(i+1,len(r))]
-        denom=len(pairs); correct=sum(1 for a,b in pairs if a in p and b in p and p.index(a)<p.index(b))
-        return {"timeline_exact_order":exact,"timeline_pair_accuracy":correct/denom if denom else None,"timeline_pair_denominator":denom}
-    if item.dataset_id=="D5":
-        keys=ref.keys(); compared=[k for k in keys if k in pred]
-        match=sum(normalize_answer(pred[k])==normalize_answer(ref[k]) for k in compared)
-        return {"cross_case_field_accuracy":match/len(keys) if keys else None,"cross_case_fields_correct":match,"cross_case_fields_total":len(keys)}
+    pred = prediction.get("structured_answer")
+    ref = item.reference_structured
+    if not isinstance(ref, dict):
+        return {}
+    if prediction.get("error") or prediction.get("abstained") or not isinstance(pred, dict):
+        pred = {}
+    if item.dataset_id == "D4":
+        order, expected = pred.get("order"), ref.get("order", [])
+        order = order if isinstance(order, list) else []
+        exact = int(order == expected) if expected else None
+        pairs = [(left, right) for i, left in enumerate(expected) for right in expected[i+1:]]
+        correct = sum(left in order and right in order and order.index(left) < order.index(right)
+                      for left, right in pairs)
+        return {"timeline_exact_order": exact, "timeline_pair_accuracy": correct / len(pairs) if pairs else None,
+                "timeline_pair_denominator": len(pairs)}
+    if item.dataset_id == "D5":
+        fields = list(_structured_fields(ref, pred))
+        match = sum(exact_match(actual, expected) for actual, expected in fields if actual is not None)
+        return {"cross_case_field_accuracy": match / len(fields) if fields else None,
+                "cross_case_fields_correct": match, "cross_case_fields_total": len(fields)}
     return {}
+
+
+def _structured_fields(reference, prediction):
+    for key, expected in reference.items():
+        actual = prediction.get(key) if isinstance(prediction, dict) else None
+        if isinstance(expected, dict):
+            yield from _structured_fields(expected, actual)
+        else:
+            yield actual, expected
+
 
 def recall_at_k(relevant_ids, ranked_ids, k):
     """Set-based Recall@k for chunk/span IDs. Deduplicates repeated retrieved IDs."""

@@ -59,13 +59,17 @@ class ChatClient:
                 db.execute("CREATE TABLE IF NOT EXISTS completions (key TEXT PRIMARY KEY, data TEXT)")
 
     def generate(self, messages: list[dict], *, model: str,
-                 max_output_tokens: int) -> GenerationResult:
+                 max_output_tokens: int, response_schema: dict | None = None) -> GenerationResult:
         if not model.strip() or max_output_tokens < 1:
             raise ValueError("Set a model ID and a positive output token limit")
         payload = {"model": model, "messages": messages, self.token_field: max_output_tokens}
         if self.temperature is not None:
             payload["temperature"] = self.temperature
-        if self.json_mode:
+        if response_schema is not None:
+            payload["response_format"] = {"type": "json_schema", "json_schema": {
+                "name": "qa_answer", "strict": True, "schema": response_schema,
+            }}
+        elif self.json_mode:
             payload["response_format"] = {"type": "json_object"}
         body = json.dumps(payload, ensure_ascii=False, sort_keys=True, allow_nan=False).encode()
         identity = json.dumps([self.endpoint, self.cache_scope]).encode()

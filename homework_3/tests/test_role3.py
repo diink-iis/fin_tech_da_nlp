@@ -12,7 +12,7 @@ import numpy as np
 
 from app import role3
 from app.assistants.base import BaselineAssistant, RagAssistant
-from app.contracts import Chunk, GenerationResult, QARequest, SourceSpan
+from app.contracts import Chunk, GenerationResult, QARequest, SourceSpan, TokenUsage
 from app.llm.client import ChatClient
 from app.llm.generation import AnswerGenerator
 from app.retrieval.search import BM25Retriever, ChunkStore, DenseRetriever, HybridRetriever
@@ -104,6 +104,35 @@ class Role3Test(unittest.TestCase):
         self.assertTrue(all("evidence" not in request for _, request in client.calls))
         with self.assertRaisesRegex(ValueError, "different model IDs"):
             build_assistant("llm_baseline_2", env={"QA_LLM_MODEL": "same", "QA_BASELINE_2_MODEL": "same"})
+
+    def test_baseline_format_retry_keeps_usage_and_validates_second_response(self):
+        baseline = BaselineAssistant("llm_baseline_2", AnswerGenerator(FixtureLLM(), "fixture", retry_format=True))
+        invalid = GenerationResult('{"answer":"ответ"}', TokenUsage(10, 4, 14))
+        valid = GenerationResult('{"answer":"нет данных","abstained":true}', TokenUsage(15, 5, 20))
+        with patch.object(baseline.generator.client, "generate", side_effect=[invalid, valid]) as generate:
+            response = baseline.answer(self.request)
+        self.assertIsNone(response.error)
+        self.assertTrue(response.abstained)
+        self.assertEqual(response.usage, TokenUsage(25, 9, 34))
+        self.assertEqual([step["stage"] for step in response.trace], ["generation", "format_retry", "generation"])
+        self.assertIn("не прошёл проверку формата", generate.call_args.args[0][0]["content"])
+        self.assertNotIn("evidence", json.loads(generate.call_args.args[0][1]["content"]))
+
+    def test_baseline_schema_constrains_timeline_without_supplying_the_answer(self):
+        baseline = BaselineAssistant("llm_baseline_2", AnswerGenerator(
+            FixtureLLM(), "fixture", constrain_baseline_format=True,
+        ))
+        request = QARequest("timeline", "Упорядочи события", task_payload={
+            "events": [{"id": "end"}, {"id": "start"}],
+        })
+        result = GenerationResult('{"answer":"готово","abstained":false,"structured_answer":{"order":["start","end"]}}')
+        with patch.object(baseline.generator.client, "generate", return_value=result) as generate:
+            response = baseline.answer(request)
+        schema = generate.call_args.kwargs["response_schema"]
+        order = schema["properties"]["structured_answer"]["properties"]["order"]
+        self.assertEqual(order["items"]["enum"], ["end", "start"])
+        self.assertEqual(response.structured_answer, {"order": ["start", "end"]})
+        self.assertIsNone(response.error)
 
     def test_suite_loads_retrieval_only_when_needed_and_shares_dense_index(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -1,18 +1,25 @@
 """Dataset QA checks, split leakage, and review-state enforcement."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from .schema import load_jsonl
 
 def validate_files(paths, require_review=False):
     all_items=[]; issues=[]
     for path in paths:
-        try: all_items += load_jsonl(path, require_review=require_review)
+        try:
+            items = load_jsonl(path, require_review=require_review)
+            if not items:
+                issues.append(f"{path}: dataset has no questions")
+            all_items += items
         except Exception as exc: issues.append(f"{path}: {exc}")
+    duplicates = sorted(key for key, count in Counter(item.id for item in all_items).items() if count > 1)
+    if duplicates:
+        issues.append("duplicate item IDs across files: " + ", ".join(duplicates))
     seen=defaultdict(set)
     for item in all_items: seen[item.group_id].add(item.split)
     leaked=[g for g,splits in seen.items() if "dev" in splits and "test" in splits]
     if leaked: issues.append("group leakage across dev/test: " + ", ".join(sorted(leaked)))
     return {"valid": not issues, "item_count":len(all_items), "issues":issues,
-            "dataset_counts":dict(sorted(__import__('collections').Counter(i.dataset_id for i in all_items).items()))}
+            "dataset_counts":dict(sorted(Counter(i.dataset_id for i in all_items).items()))}
 
 if __name__ == "__main__":
     import argparse, json

@@ -1,10 +1,10 @@
 """Shared benchmark runner. Adapter module must export make_assistant(system_id)."""
 from __future__ import annotations
-import argparse, importlib, json, time, uuid, csv
+import argparse, csv, hashlib, importlib, json, time, uuid
 from pathlib import Path
 from dataclasses import asdict, is_dataclass
 from .schema import load_jsonl
-from .metrics import exact_match, token_f1, refusal_metrics, retrieval_metrics, structured_task_metrics
+from .metrics import accepted_answers, behavior_accuracy, exact_match, token_f1, refusal_metrics, retrieval_metrics, structured_task_metrics
 
 def obj_dict(obj):
     if obj is None: return {}
@@ -12,7 +12,31 @@ def obj_dict(obj):
     if is_dataclass(obj): return asdict(obj)
     return vars(obj)
 
+
+def score_prediction(item, prediction):
+    answer = None if prediction.get("error") or prediction.get("abstained") else prediction.get("answer")
+    references = accepted_answers(item)
+    score = {"item_id": item.id, "system_id": prediction["system_id"], "dataset_id": item.dataset_id,
+             "split": item.split, "error": bool(prediction.get("error")), "latency_ms": prediction.get("latency_ms"),
+             "exact_match": max((exact_match(answer, ref) for ref in references), default=None),
+             "token_f1": max((token_f1(answer, ref) for ref in references), default=None)}
+    if item.dataset_id == "D2":
+        score.update(retrieval_metrics(item, prediction))
+    if item.dataset_id == "D3":
+        score["behavior_accuracy"] = behavior_accuracy(item, prediction)
+    score.update(structured_task_metrics(item, prediction))
+    return score
+
+
+def benchmark_version(items):
+    canonical = json.dumps([asdict(item) for item in items], sort_keys=True, ensure_ascii=False)
+    return "sha256:" + hashlib.sha256(canonical.encode()).hexdigest()
+
+
 def run(items, system_ids, adapter, out_dir, run_id=None):
+    if not items:
+        raise ValueError("Benchmark has no questions")
+    started_at = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     out=Path(out_dir); out.mkdir(parents=True,exist_ok=True)
     run_id=run_id or time.strftime("%Y%m%d_%H%M%S")+"_"+uuid.uuid4().hex[:8]
     prediction_path=out/f"{run_id}_predictions.jsonl"; scores_path=out/f"{run_id}_scores.jsonl"
@@ -38,12 +62,7 @@ def run(items, system_ids, adapter, out_dir, run_id=None):
                     pred={"item_id":item.id,"system_id":sid,"answer":None,"abstained":False,"error":{"code":"runner_exception","message":str(exc)},"latency_ms":(time.perf_counter()-started)*1000}
                 pf.write(json.dumps(pred,ensure_ascii=False)+"\n"); pf.flush()
                 predictions.append(pred); sys_preds[item.id]=pred
-                score={"item_id":item.id,"system_id":sid,"dataset_id":item.dataset_id,"split":item.split,
-                  "error":bool(pred.get("error")),"latency_ms":pred.get("latency_ms"),
-                  "exact_match":exact_match(pred.get("answer"),item.reference_answer) if item.reference_answer is not None else None,
-                  "token_f1":token_f1(pred.get("answer"),item.reference_answer) if item.reference_answer is not None else None}
-                if item.dataset_id=="D2": score.update(retrieval_metrics(item,pred))
-                score.update(structured_task_metrics(item,pred))
+                score=score_prediction(item,pred)
                 sf.write(json.dumps(score,ensure_ascii=False)+"\n"); sf.flush(); scores.append(score)
             # D3 refusal evaluation is dataset-wide to avoid confusing refusal controls.
             if any(i.dataset_id=="D3" for i in items):
@@ -54,8 +73,8 @@ def run(items, system_ids, adapter, out_dir, run_id=None):
     fields=sorted({k for row in scores for k in row})
     with summary_path.open("w",newline="",encoding="utf-8") as f:
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(scores)
-    manifest={"run_id":run_id,"system_ids":system_ids,"items":len(items),"benchmark_version":"unversioned",
-      "adapter_module":adapter.__name__,"started_at":time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+    manifest={"run_id":run_id,"system_ids":system_ids,"items":len(items),"benchmark_version":benchmark_version(items),
+      "adapter_module":adapter.__name__,"started_at":started_at,
       "files":{"predictions":prediction_path.name,"scores":scores_path.name,"summary":summary_path.name}}
     (out/f"{run_id}_manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
     return manifest
@@ -68,7 +87,13 @@ def cli():
     p.add_argument("--out",default="results/benchmark")
     p.add_argument("--require-approved",action="store_true",default=True)
     a=p.parse_args(); items=[]
-    for path in a.dataset: items.extend(load_jsonl(path,require_review=a.require_approved))
+    for path in a.dataset:
+        if not Path(path).is_file():
+            p.error(f"Dataset not found: {path}")
+        dataset = load_jsonl(path, require_review=a.require_approved)
+        if not dataset:
+            p.error(f"Dataset has no questions: {path}")
+        items.extend(dataset)
     adapter=importlib.import_module(a.adapter); manifest=run(items,a.systems.split(","),adapter,a.out)
     print(json.dumps(manifest,ensure_ascii=False,indent=2))
 if __name__=="__main__": cli()

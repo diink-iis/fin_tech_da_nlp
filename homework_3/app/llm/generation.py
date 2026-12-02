@@ -2,7 +2,7 @@ import json
 import re
 from collections.abc import Callable, Iterable
 
-from ..contracts import Citation, Chunk, LLMClient, QAError, QARequest, QAResponse
+from ..contracts import Citation, Chunk, LLMClient, QAError, QARequest, QAResponse, TokenUsage
 
 _FORMAT = """Ответь на языке из поля language. Верни один JSON-объект без Markdown:
 {"answer": "ответ", "abstained": false, "structured_answer": null, "citations": []}.
@@ -19,9 +19,11 @@ _GROUNDED = """Ты QA-ассистент по финальным отчётам
 Перечисли фрагменты, подтверждающие ответ, в citations вида [{"source_ids": ["S1", "S2"]}].
 Используй только идентификаторы из evidence. Для ответа без отказа хотя бы одна цитата обязательна."""
 
-_BASELINE = """Ты QA-ассистент по авиационным расследованиям. Отвечай по своим знаниям.
-Различай наблюдения, гипотезы, выводы комиссии и рекомендации. Не выдумывай ссылки,
-не используй внешние инструменты. Верни citations пустым массивом."""
+_BASELINE = """Отвечай кратко на языке language, опираясь на свои знания, без внешнего поиска.
+Если не знаешь ответ, сообщи об этом в answer и укажи abstained=true.
+Исправь неверную предпосылку, если знаешь правильный факт.
+Верни только JSON с непустой строкой answer и логическим полем abstained.
+Не повторяй вопрос. Поле citations всегда пустое."""
 
 _FENCED = re.compile(r"\s*```(?:json)?\s*\n(.*?)\n```\s*", re.DOTALL | re.IGNORECASE)
 
@@ -34,12 +36,66 @@ def _invalid(message: str) -> QAError:
     return QAError("answer_format", message)
 
 
+def _baseline_format(payload: dict) -> str:
+    example = {"answer": "короткий ответ", "abstained": False, "citations": []}
+    if payload.get("events"):
+        example["structured_answer"] = {"order": ["идентификатор"]}
+        instruction = "Укажи ID событий из task_payload.events в хронологическом порядке."
+    elif payload.get("cases"):
+        example["structured_answer"] = _comparison_template(payload) or {"поле": "значение"}
+        instruction = "Заполни structured_answer значениями для обеих записей сравнения."
+    else:
+        instruction = "Поле structured_answer для обычного вопроса можно опустить."
+    return f"{_BASELINE}\n{instruction}\nФорма ответа: {_json(example)}"
+
+
+def _comparison_template(payload: dict) -> dict:
+    nested = {
+        case["key"]: dict.fromkeys(case["fields"], "значение")
+        for case in payload.get("cases") or []
+        if isinstance(case, dict) and isinstance(case.get("key"), str)
+        and isinstance(case.get("fields"), list)
+        and all(isinstance(field, str) for field in case["fields"])
+    }
+    if nested:
+        return nested
+    fields = payload.get("fields")
+    if isinstance(fields, list) and all(isinstance(field, str) for field in fields):
+        return dict.fromkeys(fields, "значение")
+    return {}
+
+
+def _object_schema(properties: dict) -> dict:
+    return {"type": "object", "properties": properties, "required": list(properties),
+            "additionalProperties": False}
+
+
+def _baseline_schema(payload: dict) -> dict:
+    properties = {"answer": {"type": "string", "minLength": 1}, "abstained": {"type": "boolean"},
+                  "citations": {"type": "array", "items": {}, "maxItems": 0}}
+    if events := payload.get("events"):
+        ids = [event["id"] for event in events]
+        properties["structured_answer"] = _object_schema({"order": {
+            "type": "array", "items": {"type": "string", "enum": ids}, "maxItems": len(ids),
+        }})
+    elif payload.get("cases"):
+        template = _comparison_template(payload)
+        if template:
+            properties["structured_answer"] = _object_schema({
+                key: _object_schema({field: {"type": "string"} for field in value})
+                if isinstance(value, dict) else {"type": "string"}
+                for key, value in template.items()
+            })
+    return _object_schema(properties)
+
+
 class AnswerGenerator:
     """Shared answer stage. RAG variants supply their own ranked context chunks."""
 
     def __init__(self, client: LLMClient, model: str, *, max_output_tokens: int = 900,
                  max_context_units: int = 12_000,
-                 count_context_units: Callable[[str], int] | None = None):
+                 count_context_units: Callable[[str], int] | None = None,
+                 retry_format: bool = False, constrain_baseline_format: bool = False):
         if not model.strip() or min(max_output_tokens, max_context_units) < 1:
             raise ValueError("Specify a model and positive generation limits")
         self.client = client
@@ -47,6 +103,8 @@ class AnswerGenerator:
         self.max_output_tokens = max_output_tokens
         self.max_context_units = max_context_units
         self.count_context_units = count_context_units or (lambda value: len(value.encode("utf-8")))
+        self.retry_format = retry_format
+        self.constrain_baseline_format = constrain_baseline_format
 
     def _context(self, chunks: Iterable[Chunk]) -> tuple[list[dict], dict[str, Chunk]]:
         evidence: list[dict] = []
@@ -85,17 +143,43 @@ class AnswerGenerator:
                 return
             body["evidence"] = evidence
 
-        guide = _GROUNDED if chunks is not None else _BASELINE
-        messages = [{"role": "system", "content": f"{guide}\n\n{_FORMAT}"},
-                    {"role": "user", "content": _json(body)}]
-        result = self.client.generate(messages, model=self.model, max_output_tokens=self.max_output_tokens)
-        response.usage = result.usage
-        response.trace.append({"stage": "generation", "model": self.model, "attempts": result.attempts,
-                               "cached": result.cached})
+        guide = f"{_GROUNDED}\n\n{_FORMAT}" if chunks is not None else _baseline_format(request.task_payload)
+        if chunks is not None and request.task_payload.get("cases") and (comparison := _comparison_template(request.task_payload)):
+            guide += f"\nДля этого сравнения используй форму structured_answer: {_json(comparison)}."
+        generation_options = {}
+        if chunks is None and self.constrain_baseline_format:
+            generation_options["response_schema"] = _baseline_schema(request.task_payload)
+        usages = []
+        for attempt in range(1 + int(self.retry_format)):
+            messages = [{"role": "system", "content": guide}, {"role": "user", "content": _json(body)}]
+            try:
+                result = self.client.generate(messages, model=self.model, max_output_tokens=self.max_output_tokens,
+                                              **generation_options)
+            except QAError:
+                response.usage = TokenUsage.combine([*usages, None])
+                raise
+            usages.append(result.usage)
+            response.usage = TokenUsage.combine(usages)
+            response.trace.append({"stage": "generation", "model": self.model, "attempts": result.attempts,
+                                   "cached": result.cached, "constrained": bool(generation_options)})
+            try:
+                self._apply(result.text, response, request, sources)
+                return
+            except QAError as error:
+                if attempt or not self.retry_format:
+                    raise
+                response.trace.append({"stage": "format_retry", "reason": str(error)})
+                guide += (
+                    f"\nПредыдущий ответ не прошёл проверку формата: {error}. "
+                    "Ответь заново одним компактным JSON-объектом. "
+                    "Заполни answer непустой строкой и abstained значением true или false."
+                )
 
-        fenced = _FENCED.fullmatch(result.text)
+    @staticmethod
+    def _apply(text: str, response: QAResponse, request: QARequest, sources: dict[str, Chunk]) -> None:
+        fenced = _FENCED.fullmatch(text)
         try:
-            value = json.loads(fenced[1] if fenced else result.text)
+            value = json.loads(fenced[1] if fenced else text)
         except ValueError:
             raise _invalid("The model did not return valid JSON") from None
         if not isinstance(value, dict):

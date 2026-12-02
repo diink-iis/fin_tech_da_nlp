@@ -1,0 +1,27 @@
+[
+  {
+    "stage": "original",
+    "n_items": 7,
+    "errors": {
+      "answer_format": 4
+    },
+    "retries": 0,
+    "run_id": "20261202_094952_fe569806"
+  },
+  {
+    "stage": "compact_prompt_with_retry",
+    "n_items": 7,
+    "errors": {
+      "answer_format": 1
+    },
+    "retries": 1,
+    "run_id": "20261202_121841_e1273f2f"
+  },
+  {
+    "stage": "compact_prompt_retry_and_schema",
+    "n_items": 7,
+    "errors": {},
+    "retries": 0,
+    "run_id": "20261202_122212_49599e5e"
+  }
+]

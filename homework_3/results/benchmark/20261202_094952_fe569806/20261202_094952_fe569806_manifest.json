@@ -1,0 +1,69 @@
+{
+  "run_id": "20261202_094952_fe569806",
+  "system_ids": [
+    "dense",
+    "hybrid_rerank",
+    "parent_child",
+    "multi_hop",
+    "verified_retrieval",
+    "llm_baseline_1",
+    "llm_baseline_2"
+  ],
+  "items": 7,
+  "benchmark_version": "sha256:df0bce12c80b9166191f4c4ecb97bdd219152fc8ce8d869b16d7eba02286bf83",
+  "adapter_module": "app.benchmark_adapter",
+  "started_at": "2026-12-02T09:49:52+03:00",
+  "files": {
+    "predictions": "20261202_094952_fe569806_predictions.jsonl",
+    "scores": "20261202_094952_fe569806_scores.jsonl",
+    "summary": "20261202_094952_fe569806_summary.csv"
+  },
+  "commit": "1da809074edf1bdfec8b537994fde36606575b94",
+  "working_tree_changes": "Benchmark scoring and dataset files prepared in the workspace; assistants match the base commit.",
+  "completed_at": "2026-12-02T09:57:27+0300",
+  "dataset_counts": {
+    "D1": 1,
+    "D2": 1,
+    "D3": 3,
+    "D4": 1,
+    "D5": 1
+  },
+  "corpus_version": "sha256:1bba001e1e78dab59671001766e6201232da99667984165e620dfe5dfeec077e",
+  "index_version": {
+    "dense": "sha256:a3faa37e9474007c2b93e973b05aa532a49dbf2b249c784fe8da890eb4d31b23",
+    "hybrid_rerank": "sha256:a3faa37e9474007c2b93e973b05aa532a49dbf2b249c784fe8da890eb4d31b23",
+    "parent_child": "sha256:a37621d878704661805375e4deb222fa609ab423ac46bd63bf2750e7f52e77fd",
+    "multi_hop": "sha256:a3faa37e9474007c2b93e973b05aa532a49dbf2b249c784fe8da890eb4d31b23",
+    "verified_retrieval": "sha256:a3faa37e9474007c2b93e973b05aa532a49dbf2b249c784fe8da890eb4d31b23"
+  },
+  "judge_model": null,
+  "evaluation_method": "deterministic",
+  "model_ids": {
+    "rag_and_b1": "qwen2.5:7b",
+    "b2": "qwen2.5:3b",
+    "rag_and_b1_ollama_digest_prefix": "845dbda0ea48",
+    "b2_ollama_digest_prefix": "357c53fb659c"
+  },
+  "retrieval_model_loading": "Local Hugging Face snapshots on CPU. The index hash includes the embedding model path. The equivalent portable model IDs and revisions follow.",
+  "parameters": {
+    "QA_LLM_BASE_URL": "http://127.0.0.1:11434/v1",
+    "QA_LLM_MODEL": "qwen2.5:7b",
+    "QA_BASELINE_1_MODEL": "qwen2.5:7b",
+    "QA_BASELINE_2_MODEL": "qwen2.5:3b",
+    "QA_LLM_TEMPERATURE": "0",
+    "QA_LLM_JSON_MODE": "1",
+    "QA_LLM_TIMEOUT": "120",
+    "QA_LLM_ATTEMPTS": "1",
+    "QA_MAX_OUTPUT_TOKENS": "230",
+    "QA_MAX_EVIDENCE_BYTES": "4200",
+    "QA_TOP_K": "4",
+    "QA_HYBRID_CANDIDATES": "24",
+    "QA_ROLE4_CONTROL_TOKENS": "160",
+    "QA_ROLE4_MAX_SECONDS": "180",
+    "QA_RETRIEVAL_DEVICE": "cpu",
+    "QA_EMBEDDING_MODEL": "intfloat/multilingual-e5-small",
+    "QA_EMBEDDING_REVISION": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "QA_RERANKER_MODEL": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "QA_RERANKER_REVISION": "1427fd652930e4ba29e8149678df786c240d8825"
+  }
+}

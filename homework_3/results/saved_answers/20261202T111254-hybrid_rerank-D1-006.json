@@ -1,0 +1,560 @@
+{
+  "saved_at": "2026-12-02T11:12:54+00:00",
+  "question": "В каком аэропорту произошла авария рейса Delta Air Lines 1086? Укажи код IATA.",
+  "metadata": {
+    "run_id": "20261202_124434_final50"
+  },
+  "response": {
+    "request_id": "D1-006",
+    "system_id": "hybrid_rerank",
+    "answer": "LGA",
+    "structured_answer": null,
+    "citations": [
+      {
+        "claim": "LGA",
+        "chunk_id": "aar1602:p11:c31-930",
+        "spans": [
+          {
+            "doc_id": "aar1602",
+            "pdf_page": 11,
+            "start_char": 31,
+            "end_char": 930
+          }
+        ]
+      },
+      {
+        "claim": "LGA",
+        "chunk_id": "aar1602:p3:c0-897",
+        "spans": [
+          {
+            "doc_id": "aar1602",
+            "pdf_page": 3,
+            "start_char": 0,
+            "end_char": 897
+          }
+        ]
+      },
+      {
+        "claim": "LGA",
+        "chunk_id": "aar1602:p16:c55-434",
+        "spans": [
+          {
+            "doc_id": "aar1602",
+            "pdf_page": 16,
+            "start_char": 55,
+            "end_char": 434
+          }
+        ]
+      }
+    ],
+    "abstained": false,
+    "retrieved_chunks": [
+      {
+        "chunk_id": "aar1602:p11:c31-930",
+        "rank": 1,
+        "score": 8.937005996704102,
+        "stage": "rerank"
+      },
+      {
+        "chunk_id": "aar1602:p3:c0-897",
+        "rank": 2,
+        "score": 7.601876735687256,
+        "stage": "rerank"
+      },
+      {
+        "chunk_id": "aar1602:p16:c55-434",
+        "rank": 3,
+        "score": 6.921696186065674,
+        "stage": "rerank"
+      },
+      {
+        "chunk_id": "aar1602:p16:c434-1322",
+        "rank": 4,
+        "score": 5.691391468048096,
+        "stage": "rerank"
+      }
+    ],
+    "context_spans": [
+      {
+        "doc_id": "aar1602",
+        "pdf_page": 11,
+        "start_char": 31,
+        "end_char": 930
+      },
+      {
+        "doc_id": "aar1602",
+        "pdf_page": 3,
+        "start_char": 0,
+        "end_char": 897
+      },
+      {
+        "doc_id": "aar1602",
+        "pdf_page": 16,
+        "start_char": 55,
+        "end_char": 434
+      },
+      {
+        "doc_id": "aar1602",
+        "pdf_page": 16,
+        "start_char": 434,
+        "end_char": 1322
+      }
+    ],
+    "trace": [
+      {
+        "stage": "retrieval",
+        "query": "В каком аэропорту произошла авария рейса Delta Air Lines 1086? Укажи код IATA.",
+        "intermediate_hits": [
+          {
+            "chunk_id": "aar1602:p11:c31-930",
+            "rank": 1,
+            "score": 0.8649578094482422,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1602:p16:c434-1322",
+            "rank": 2,
+            "score": 0.8604790568351746,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1602:p16:c55-434",
+            "rank": 3,
+            "score": 0.8552092909812927,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1602:p3:c0-897",
+            "rank": 4,
+            "score": 0.8403686285018921,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1602:p2:c0-305",
+            "rank": 5,
+            "score": 0.8355190753936768,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1602:p54:c749-1521",
+            "rank": 6,
+            "score": 0.8348318338394165,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1602:p100:c795-1152",
+            "rank": 7,
+            "score": 0.8310791254043579,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar0003:p202:c0-884",
+            "rank": 8,
+            "score": 0.8247842788696289,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar0003:p1:c0-277",
+            "rank": 9,
+            "score": 0.8234294056892395,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1602:p83:c747-1646",
+            "rank": 10,
+            "score": 0.8224853277206421,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1602:p43:c3330-4008",
+            "rank": 11,
+            "score": 0.8205063939094543,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1602:p170:c0-896",
+            "rank": 12,
+            "score": 0.8163876533508301,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar2105:p100:c0-894",
+            "rank": 13,
+            "score": 0.8149731159210205,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar2105:p69:c1918-2065",
+            "rank": 14,
+            "score": 0.8116403818130493,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1003:p152:c0-78",
+            "rank": 15,
+            "score": 0.8113795518875122,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1003:p157:c0-78",
+            "rank": 16,
+            "score": 0.8113795518875122,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1003:p159:c0-78",
+            "rank": 17,
+            "score": 0.8113795518875122,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1602:p80:c773-1666",
+            "rank": 18,
+            "score": 0.8091170787811279,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar0003:p3:c0-334",
+            "rank": 19,
+            "score": 0.8089753985404968,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1402:p169:c1490-2379",
+            "rank": 20,
+            "score": 0.8088010549545288,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1602:p24:c0-897",
+            "rank": 21,
+            "score": 0.8087854385375977,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1402:p99:c3596-3607",
+            "rank": 22,
+            "score": 0.8085870742797852,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar0003:p19:c803-1700",
+            "rank": 23,
+            "score": 0.8080081939697266,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1602:p169:c2235-2585",
+            "rank": 24,
+            "score": 0.8079981803894043,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1602:p2:c0-305",
+            "rank": 1,
+            "score": 20.130050102537695,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p3:c0-897",
+            "rank": 2,
+            "score": 19.14581299960209,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p16:c55-434",
+            "rank": 3,
+            "score": 17.840043693781766,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p101:c31-926",
+            "rank": 4,
+            "score": 17.002465813704198,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p35:c739-1630",
+            "rank": 5,
+            "score": 16.963137809463127,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p35:c1480-2378",
+            "rank": 6,
+            "score": 16.951894137960736,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p96:c0-899",
+            "rank": 7,
+            "score": 15.964514435525492,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p11:c31-930",
+            "rank": 8,
+            "score": 15.356138902827386,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p5:c2200-3005",
+            "rank": 9,
+            "score": 13.341251164606318,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p48:c31-381",
+            "rank": 10,
+            "score": 13.083008770685344,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p100:c795-1152",
+            "rank": 11,
+            "score": 12.843534530881353,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p23:c0-356",
+            "rank": 12,
+            "score": 12.213113376709448,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p99:c0-633",
+            "rank": 13,
+            "score": 11.178205370339796,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p30:c0-499",
+            "rank": 14,
+            "score": 10.497028712882798,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p88:c31-924",
+            "rank": 15,
+            "score": 10.187992051239474,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p170:c0-896",
+            "rank": 16,
+            "score": 9.498735809392226,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p96:c1490-2385",
+            "rank": 17,
+            "score": 8.967760545474597,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p54:c749-1521",
+            "rank": 18,
+            "score": 8.696270432826612,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p82:c0-769",
+            "rank": 19,
+            "score": 8.549118312414219,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p100:c46-945",
+            "rank": 20,
+            "score": 8.449935107835188,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p43:c3330-4008",
+            "rank": 21,
+            "score": 8.337496508621744,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1003:p127:c2944-3356",
+            "rank": 22,
+            "score": 8.31221045171255,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1003:p85:c1670-2566",
+            "rank": 23,
+            "score": 8.102316357780659,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1003:p128:c0-506",
+            "rank": 24,
+            "score": 7.98701368101793,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1602:p2:c0-305",
+            "rank": 1,
+            "score": 0.03177805800756621,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p3:c0-897",
+            "rank": 2,
+            "score": 0.031754032258064516,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p16:c55-434",
+            "rank": 3,
+            "score": 0.031746031746031744,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p11:c31-930",
+            "rank": 4,
+            "score": 0.031099324975891997,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p100:c795-1152",
+            "rank": 5,
+            "score": 0.02900988017658188,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p54:c749-1521",
+            "rank": 6,
+            "score": 0.027972027972027972,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p170:c0-896",
+            "rank": 7,
+            "score": 0.027046783625730993,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p43:c3330-4008",
+            "rank": 8,
+            "score": 0.0264301860545992,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p16:c434-1322",
+            "rank": 9,
+            "score": 0.016129032258064516,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p101:c31-926",
+            "rank": 10,
+            "score": 0.015625,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p35:c739-1630",
+            "rank": 11,
+            "score": 0.015384615384615385,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p35:c1480-2378",
+            "rank": 12,
+            "score": 0.015151515151515152,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p96:c0-899",
+            "rank": 13,
+            "score": 0.014925373134328358,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar0003:p202:c0-884",
+            "rank": 14,
+            "score": 0.014705882352941176,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar0003:p1:c0-277",
+            "rank": 15,
+            "score": 0.014492753623188406,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p5:c2200-3005",
+            "rank": 16,
+            "score": 0.014492753623188406,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p48:c31-381",
+            "rank": 17,
+            "score": 0.014285714285714285,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p83:c747-1646",
+            "rank": 18,
+            "score": 0.014285714285714285,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p23:c0-356",
+            "rank": 19,
+            "score": 0.013888888888888888,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p99:c0-633",
+            "rank": 20,
+            "score": 0.0136986301369863,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar2105:p100:c0-894",
+            "rank": 21,
+            "score": 0.0136986301369863,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p30:c0-499",
+            "rank": 22,
+            "score": 0.013513513513513514,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar2105:p69:c1918-2065",
+            "rank": 23,
+            "score": 0.013513513513513514,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1003:p152:c0-78",
+            "rank": 24,
+            "score": 0.013333333333333334,
+            "stage": "rrf"
+          }
+        ]
+      },
+      {
+        "stage": "generation",
+        "model": "qwen2.5:7b",
+        "attempts": 1,
+        "cached": false,
+        "constrained": false
+      }
+    ],
+    "latency_ms": 10713.337540975772,
+    "usage": {
+      "input_tokens": 1354,
+      "output_tokens": 43,
+      "total_tokens": 1397
+    },
+    "error": null,
+    "corpus_version": "sha256:1bba001e1e78dab59671001766e6201232da99667984165e620dfe5dfeec077e",
+    "index_version": "sha256:a3faa37e9474007c2b93e973b05aa532a49dbf2b249c784fe8da890eb4d31b23"
+  }
+}

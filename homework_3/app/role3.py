@@ -183,7 +183,9 @@ class Role3Factory:
                             cache_scope=scope)
         return AnswerGenerator(client, model,
                                max_output_tokens=int(env.get("QA_MAX_OUTPUT_TOKENS", "900")),
-                               max_context_units=int(env.get("QA_MAX_EVIDENCE_BYTES", "12000")))
+                               max_context_units=int(env.get("QA_MAX_EVIDENCE_BYTES", "12000")),
+                               retry_format=env.get("QA_RETRY_ANSWER_FORMAT", "0") == "1",
+                               constrain_baseline_format=env.get("QA_BASELINE_JSON_SCHEMA", "0") == "1")
 
 
 def build_assistant(system_id: str, *, chunks_path: Path | None = None,

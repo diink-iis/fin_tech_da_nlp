@@ -40,15 +40,6 @@ def _unique_hits(groups, top_k, stage):
     return hits
 
 
-def _usage_sum(usages):
-    if not usages or all(item is None for item in usages):
-        return None
-    def total(field):
-        vals = [getattr(item, field) if item is not None else None for item in usages]
-        return sum(vals) if all(val is not None for val in vals) else None
-    return TokenUsage(**{field: total(field) for field in ("input_tokens", "output_tokens", "total_tokens")})
-
-
 class AdvancedAssistant:
     def __init__(self, system_id, retriever, store, generator, *, corpus_version, index_version,
                  parents=(), top_k=6, control_tokens=320, max_seconds=180):
@@ -185,6 +176,6 @@ class AdvancedAssistant:
             if exc.code.startswith("llm_"):
                 usages.append(None)
         finally:
-            response.usage = _usage_sum(usages)
+            response.usage = TokenUsage.combine(usages)
             response.latency_ms = (time.monotonic() - start) * 1000
         return response

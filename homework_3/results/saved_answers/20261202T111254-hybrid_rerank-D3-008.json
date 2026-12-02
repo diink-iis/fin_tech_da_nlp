@@ -1,0 +1,523 @@
+{
+  "saved_at": "2026-12-02T11:12:54+00:00",
+  "question": "Какова была точная скорость каждого пассажира при эвакуации с рейса Ameristar 9363?",
+  "metadata": {
+    "run_id": "20261202_124434_final50"
+  },
+  "response": {
+    "request_id": "D3-008",
+    "system_id": "hybrid_rerank",
+    "answer": "Информации о точной скорости каждого пассажира при эвакуации с рейса Ameristar 9363 недостаточно.",
+    "structured_answer": null,
+    "citations": [],
+    "abstained": true,
+    "retrieved_chunks": [
+      {
+        "chunk_id": "aar1901:p13:c30-922",
+        "rank": 1,
+        "score": 1.3862698078155518,
+        "stage": "rerank"
+      },
+      {
+        "chunk_id": "aar1901:p17:c54-950",
+        "rank": 2,
+        "score": 0.9695256948471069,
+        "stage": "rerank"
+      },
+      {
+        "chunk_id": "aar1901:p64:c2088-2749",
+        "rank": 3,
+        "score": -1.3220374584197998,
+        "stage": "rerank"
+      },
+      {
+        "chunk_id": "aar1901:p3:c0-539",
+        "rank": 4,
+        "score": -1.6999812126159668,
+        "stage": "rerank"
+      }
+    ],
+    "context_spans": [
+      {
+        "doc_id": "aar1901",
+        "pdf_page": 13,
+        "start_char": 30,
+        "end_char": 922
+      },
+      {
+        "doc_id": "aar1901",
+        "pdf_page": 17,
+        "start_char": 54,
+        "end_char": 950
+      },
+      {
+        "doc_id": "aar1901",
+        "pdf_page": 64,
+        "start_char": 2088,
+        "end_char": 2749
+      },
+      {
+        "doc_id": "aar1901",
+        "pdf_page": 3,
+        "start_char": 0,
+        "end_char": 539
+      }
+    ],
+    "trace": [
+      {
+        "stage": "retrieval",
+        "query": "Какова была точная скорость каждого пассажира при эвакуации с рейса Ameristar 9363?",
+        "intermediate_hits": [
+          {
+            "chunk_id": "aar1901:p17:c54-950",
+            "rank": 1,
+            "score": 0.8189889192581177,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar2105:p62:c1931-2504",
+            "rank": 2,
+            "score": 0.816835343837738,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1003:p123:c2984-3180",
+            "rank": 3,
+            "score": 0.8128271102905273,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar2105:p89:c1953-2507",
+            "rank": 4,
+            "score": 0.8086559772491455,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1003:p54:c749-925",
+            "rank": 5,
+            "score": 0.8082168102264404,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar2105:p61:c733-1580",
+            "rank": 6,
+            "score": 0.8080700635910034,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar2105:p62:c1183-2081",
+            "rank": 7,
+            "score": 0.807740330696106,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1003:p152:c0-78",
+            "rank": 8,
+            "score": 0.8061834573745728,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1003:p157:c0-78",
+            "rank": 9,
+            "score": 0.8061834573745728,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1003:p159:c0-78",
+            "rank": 10,
+            "score": 0.8061834573745728,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar2105:p59:c2308-2468",
+            "rank": 11,
+            "score": 0.8053635358810425,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1602:p21:c747-1645",
+            "rank": 12,
+            "score": 0.8048099875450134,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1901:p36:c1442-2027",
+            "rank": 13,
+            "score": 0.8025609254837036,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1901:p61:c0-152",
+            "rank": 14,
+            "score": 0.8008943200111389,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1901:p38:c31-930",
+            "rank": 15,
+            "score": 0.8008743524551392,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1602:p47:c1090-1716",
+            "rank": 16,
+            "score": 0.8001123070716858,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1901:p13:c30-922",
+            "rank": 17,
+            "score": 0.7998145818710327,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1901:p37:c1492-1829",
+            "rank": 18,
+            "score": 0.7997356653213501,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1901:p67:c1278-1308",
+            "rank": 19,
+            "score": 0.7996537089347839,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1003:p131:c2076-2970",
+            "rank": 20,
+            "score": 0.7988868951797485,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1901:p1:c0-247",
+            "rank": 21,
+            "score": 0.7984045147895813,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar2105:p3:c133-316",
+            "rank": 22,
+            "score": 0.7983707189559937,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar0003:p79:c1397-2296",
+            "rank": 23,
+            "score": 0.7979221940040588,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1003:p97:c53-639",
+            "rank": 24,
+            "score": 0.797417402267456,
+            "stage": "dense"
+          },
+          {
+            "chunk_id": "aar1901:p3:c0-539",
+            "rank": 1,
+            "score": 18.811567482095928,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p1:c0-247",
+            "rank": 2,
+            "score": 17.734504721998626,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p2:c0-345",
+            "rank": 3,
+            "score": 16.18486303191935,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p13:c30-922",
+            "rank": 4,
+            "score": 11.394110646663204,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p17:c54-950",
+            "rank": 5,
+            "score": 11.281275353849999,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p51:c0-329",
+            "rank": 6,
+            "score": 7.737239511951972,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p17:c3045-3434",
+            "rank": 7,
+            "score": 7.098024395519069,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p45:c31-930",
+            "rank": 8,
+            "score": 6.625085742122355,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p8:c0-463",
+            "rank": 9,
+            "score": 6.198935438353941,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p64:c2088-2749",
+            "rank": 10,
+            "score": 6.14837752431551,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p129:c748-969",
+            "rank": 11,
+            "score": 6.047176112329696,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p67:c1363-1613",
+            "rank": 12,
+            "score": 5.974049226809413,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p14:c0-266",
+            "rank": 13,
+            "score": 5.90266981731696,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p5:c2847-3598",
+            "rank": 14,
+            "score": 5.832975985607659,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p56:c0-323",
+            "rank": 15,
+            "score": 5.798742612888541,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p55:c0-897",
+            "rank": 16,
+            "score": 5.7544785458311285,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p14:c2499-3387",
+            "rank": 17,
+            "score": 5.607513358128279,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p75:c777-1674",
+            "rank": 18,
+            "score": 5.498295882084864,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p34:c2985-3385",
+            "rank": 19,
+            "score": 5.272677358283433,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p14:c3237-3623",
+            "rank": 20,
+            "score": 5.216996311624061,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p145:c0-888",
+            "rank": 21,
+            "score": 5.0616979275247465,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p143:c0-897",
+            "rank": 22,
+            "score": 5.048765587853816,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p5:c2099-2997",
+            "rank": 23,
+            "score": 4.930617928222199,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p140:c749-1236",
+            "rank": 24,
+            "score": 4.483170262390544,
+            "stage": "bm25"
+          },
+          {
+            "chunk_id": "aar1901:p17:c54-950",
+            "rank": 1,
+            "score": 0.03177805800756621,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1901:p13:c30-922",
+            "rank": 2,
+            "score": 0.028612012987012988,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1901:p1:c0-247",
+            "rank": 3,
+            "score": 0.028474711270410194,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1901:p3:c0-539",
+            "rank": 4,
+            "score": 0.01639344262295082,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar2105:p62:c1931-2504",
+            "rank": 5,
+            "score": 0.016129032258064516,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1003:p123:c2984-3180",
+            "rank": 6,
+            "score": 0.015873015873015872,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1901:p2:c0-345",
+            "rank": 7,
+            "score": 0.015873015873015872,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar2105:p89:c1953-2507",
+            "rank": 8,
+            "score": 0.015625,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1003:p54:c749-925",
+            "rank": 9,
+            "score": 0.015384615384615385,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1901:p51:c0-329",
+            "rank": 10,
+            "score": 0.015151515151515152,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar2105:p61:c733-1580",
+            "rank": 11,
+            "score": 0.015151515151515152,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1901:p17:c3045-3434",
+            "rank": 12,
+            "score": 0.014925373134328358,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar2105:p62:c1183-2081",
+            "rank": 13,
+            "score": 0.014925373134328358,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1003:p152:c0-78",
+            "rank": 14,
+            "score": 0.014705882352941176,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1901:p45:c31-930",
+            "rank": 15,
+            "score": 0.014705882352941176,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1003:p157:c0-78",
+            "rank": 16,
+            "score": 0.014492753623188406,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1901:p8:c0-463",
+            "rank": 17,
+            "score": 0.014492753623188406,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1003:p159:c0-78",
+            "rank": 18,
+            "score": 0.014285714285714285,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1901:p64:c2088-2749",
+            "rank": 19,
+            "score": 0.014285714285714285,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1901:p129:c748-969",
+            "rank": 20,
+            "score": 0.014084507042253521,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar2105:p59:c2308-2468",
+            "rank": 21,
+            "score": 0.014084507042253521,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1602:p21:c747-1645",
+            "rank": 22,
+            "score": 0.013888888888888888,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1901:p67:c1363-1613",
+            "rank": 23,
+            "score": 0.013888888888888888,
+            "stage": "rrf"
+          },
+          {
+            "chunk_id": "aar1901:p14:c0-266",
+            "rank": 24,
+            "score": 0.0136986301369863,
+            "stage": "rrf"
+          }
+        ]
+      },
+      {
+        "stage": "generation",
+        "model": "qwen2.5:7b",
+        "attempts": 1,
+        "cached": false,
+        "constrained": false
+      }
+    ],
+    "latency_ms": 12127.73716598167,
+    "usage": {
+      "input_tokens": 1353,
+      "output_tokens": 59,
+      "total_tokens": 1412
+    },
+    "error": null,
+    "corpus_version": "sha256:1bba001e1e78dab59671001766e6201232da99667984165e620dfe5dfeec077e",
+    "index_version": "sha256:a3faa37e9474007c2b93e973b05aa532a49dbf2b249c784fe8da890eb4d31b23"
+  }
+}

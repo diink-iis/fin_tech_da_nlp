@@ -1,0 +1,138 @@
+{
+  "run_id": "20261202_124434_final50",
+  "started_at": "2026-12-02T12:44:34+03:00",
+  "completed_at": "2026-12-02T13:56:00+03:00",
+  "commit": "60a7e94e6897e22e9211fae2dcf5ed1275d0eaad",
+  "working_tree_changes": "Final corpus-grounded questions and evaluator, answer format and local application changes above the Git base.",
+  "corpus_version": "sha256:1bba001e1e78dab59671001766e6201232da99667984165e620dfe5dfeec077e",
+  "benchmark_version": "sha256:380b737d0f4414c366de33981b4a11fda2e04b928c6555ca4ec75e47aeed4a10",
+  "index_version": {
+    "dense": "sha256:a3faa37e9474007c2b93e973b05aa532a49dbf2b249c784fe8da890eb4d31b23",
+    "hybrid_rerank": "sha256:a3faa37e9474007c2b93e973b05aa532a49dbf2b249c784fe8da890eb4d31b23",
+    "parent_child": "sha256:a37621d878704661805375e4deb222fa609ab423ac46bd63bf2750e7f52e77fd",
+    "multi_hop": "sha256:a3faa37e9474007c2b93e973b05aa532a49dbf2b249c784fe8da890eb4d31b23",
+    "verified_retrieval": "sha256:a3faa37e9474007c2b93e973b05aa532a49dbf2b249c784fe8da890eb4d31b23"
+  },
+  "evaluation_method": "deterministic",
+  "judge_model": null,
+  "system_ids": [
+    "dense",
+    "hybrid_rerank",
+    "parent_child",
+    "multi_hop",
+    "verified_retrieval",
+    "llm_baseline_1",
+    "llm_baseline_2"
+  ],
+  "items": 50,
+  "dataset_counts": {
+    "D1": 10,
+    "D2": 10,
+    "D3": 10,
+    "D4": 10,
+    "D5": 10
+  },
+  "d3_behavior_counts": {
+    "answer": 5,
+    "correct_premise": 2,
+    "refuse": 3
+  },
+  "dataset_paths": [
+    "data/benchmark/final/D1.jsonl",
+    "data/benchmark/final/D2.jsonl",
+    "data/benchmark/final/D3.jsonl",
+    "data/benchmark/final/D4.jsonl",
+    "data/benchmark/final/D5.jsonl"
+  ],
+  "review": "data/benchmark/final/review.json",
+  "provider": "Ollama 0.24.0 locally",
+  "models": {
+    "qwen2.5:7b": "845dbda0ea48",
+    "qwen2.5:3b": "357c53fb659c"
+  },
+  "adapter_module": "app.benchmark_adapter",
+  "parameters": {
+    "QA_LLM_BASE_URL": "http://127.0.0.1:11434/v1",
+    "QA_LLM_MODEL": "qwen2.5:7b",
+    "QA_BASELINE_1_MODEL": "qwen2.5:7b",
+    "QA_BASELINE_2_MODEL": "qwen2.5:3b",
+    "QA_LLM_TEMPERATURE": "0",
+    "QA_LLM_JSON_MODE": "1",
+    "QA_BASELINE_JSON_SCHEMA": "1",
+    "QA_LLM_TIMEOUT": "120",
+    "QA_LLM_ATTEMPTS": "1",
+    "QA_RETRY_ANSWER_FORMAT": "1",
+    "QA_MAX_OUTPUT_TOKENS": "230",
+    "QA_MAX_EVIDENCE_BYTES": "4200",
+    "QA_TOP_K": "4",
+    "QA_HYBRID_CANDIDATES": "24",
+    "QA_ROLE4_CONTROL_TOKENS": "160",
+    "QA_ROLE4_MAX_SECONDS": "180",
+    "QA_RETRIEVAL_DEVICE": "cpu",
+    "QA_EMBEDDING_MODEL": "intfloat/multilingual-e5-small",
+    "QA_EMBEDDING_REVISION": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "QA_RERANKER_MODEL": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "QA_RERANKER_REVISION": "1427fd652930e4ba29e8149678df786c240d8825"
+  },
+  "retrieval_model_loading": "Same pinned Hugging Face model revisions, loaded from local snapshots on CPU.",
+  "system_model_ids": {
+    "dense": "qwen2.5:7b",
+    "hybrid_rerank": "qwen2.5:7b",
+    "parent_child": "qwen2.5:7b",
+    "multi_hop": "qwen2.5:7b",
+    "verified_retrieval": "qwen2.5:7b",
+    "llm_baseline_1": "qwen2.5:7b",
+    "llm_baseline_2": "qwen2.5:3b"
+  },
+  "errors": {
+    "dense": {},
+    "hybrid_rerank": {},
+    "parent_child": {
+      "answer_format": 1
+    },
+    "multi_hop": {
+      "control_format": 1
+    },
+    "verified_retrieval": {},
+    "llm_baseline_1": {},
+    "llm_baseline_2": {}
+  },
+  "retrieval_d2": {
+    "dense": {
+      "hit_count": 0,
+      "n_items": 10,
+      "mrr_at_4": 0.0
+    },
+    "hybrid_rerank": {
+      "hit_count": 6,
+      "n_items": 10,
+      "mrr_at_4": 0.4333333333333333
+    },
+    "parent_child": {
+      "hit_count": 0,
+      "n_items": 10,
+      "mrr_at_4": 0.0
+    },
+    "multi_hop": {
+      "hit_count": 8,
+      "n_items": 10,
+      "mrr_at_4": 0.65
+    },
+    "verified_retrieval": {
+      "hit_count": 7,
+      "n_items": 10,
+      "mrr_at_4": 0.4583333333333333
+    }
+  },
+  "source_runner_id": "20261202_124434_f23611fb",
+  "files": {
+    "predictions": "20261202_124434_final50_predictions.jsonl",
+    "scores": "20261202_124434_final50_scores.jsonl",
+    "summary": "20261202_124434_final50_summary.csv"
+  },
+  "artifact_sha256": {
+    "predictions": "c0420b7292eb8e4adaa29bbc94fc801c4233840381063caea5569448e81e2844",
+    "scores": "61793937dc594fd6cab89fc6b61b10d80e14cc0d69e96ce81f4f40b92ca61e01",
+    "summary": "9ec434178eede4f9c42abfbae73a10dc52994b17c3bb82746c1f5febb848cbfa"
+  }
+}

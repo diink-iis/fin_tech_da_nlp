@@ -1,0 +1,11 @@
+{
+  "refusal_precision": 0.5,
+  "refusal_recall": 1.0,
+  "false_refusal_rate": 0.25,
+  "refusal_tp": 1,
+  "refusal_fp": 1,
+  "refusal_fn": 0,
+  "refusal_tn": 3,
+  "refusal_denominator": 1,
+  "answer_control_denominator": 4
+}

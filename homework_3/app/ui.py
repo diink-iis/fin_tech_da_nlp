@@ -32,6 +32,13 @@ EXAMPLES = (
     "Почему экипаж US Airways 1549 вернулся в Ла-Гуардию и благополучно сел на полосу?",
 )
 MD_SPECIAL = str.maketrans({ch: "\\" + ch for ch in "\\`*_{}[]<>#+-.!|$~"})
+PRIMARY_METRICS = {
+    "D1": ("exact_match", "D1 · точность"),
+    "D2": ("evidence_group_coverage", "D2 · покрытие доказательств"),
+    "D3": ("behavior_accuracy", "D3 · реакция"),
+    "D4": ("timeline_pair_accuracy", "D4 · порядок пар"),
+    "D5": ("cross_case_field_accuracy", "D5 · точность полей"),
+}
 
 st.set_page_config(page_title="Чёрный ящик — QA по отчётам NTSB", page_icon="✈️", layout="wide")
 
@@ -305,6 +312,20 @@ with tab_results:
                                      index=sorted(frame["split"].dropna().unique()).index("test")
                                      if "test" in set(frame["split"]) else 0)
                 frame = frame[frame["split"] == split]
+            columns = {}
+            for dataset, (metric_name, label) in PRIMARY_METRICS.items():
+                subset = frame.loc[frame["dataset_id"] == dataset].set_index("system_id")
+                if metric_name in subset.columns and not subset.empty:
+                    columns[label] = subset[metric_name]
+            if columns:
+                matrix = pd.DataFrame(columns)
+                matrix = matrix.reindex(sorted(matrix.index, key=system_order))
+                matrix.index = [SPECS[i].code if i in SPECS else i for i in matrix.index]
+                st.subheader("Основные метрики D1–D5")
+                st.dataframe(matrix, column_config={
+                    column: st.column_config.NumberColumn(format="percent") for column in matrix.columns
+                })
+                st.caption("Пустая ячейка означает, что метрика неприменима или ещё не рассчитана.")
             metrics = [c for c in frame.columns if pd.api.types.is_numeric_dtype(frame[c])
                        and not c.startswith("n_") and c not in ("split",)]
             if metrics:

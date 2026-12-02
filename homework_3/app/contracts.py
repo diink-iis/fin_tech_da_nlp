@@ -1,6 +1,7 @@
 """Shared interfaces for the corpus, assistants, benchmark and UI."""
 
 from dataclasses import dataclass, field
+from collections.abc import Sequence
 from typing import Any, Protocol
 
 
@@ -61,6 +62,18 @@ class TokenUsage:
     output_tokens: int | None = None
     total_tokens: int | None = None
 
+    @classmethod
+    def combine(cls, usages: Sequence["TokenUsage | None"]) -> "TokenUsage | None":
+        if not any(item is not None for item in usages):
+            return None
+
+        def total(field_name: str) -> int | None:
+            values = [getattr(item, field_name) for item in usages if item is not None]
+            known = [value for value in values if value is not None]
+            return sum(known) if len(known) == len(usages) else None
+
+        return cls(total("input_tokens"), total("output_tokens"), total("total_tokens"))
+
 
 @dataclass(frozen=True)
 class GenerationResult:
@@ -112,4 +125,4 @@ class Retriever(Protocol):
 
 class LLMClient(Protocol):
     def generate(self, messages: list[dict], *, model: str,
-                 max_output_tokens: int) -> GenerationResult: ...
+                 max_output_tokens: int, response_schema: dict | None = None) -> GenerationResult: ...
