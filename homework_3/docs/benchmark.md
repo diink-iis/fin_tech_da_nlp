@@ -72,3 +72,10 @@ Runner saves predictions and per-item scores as JSONL, CSV summary, manifest wit
 - Deterministic metrics only. LLM judge prompt provided but judge invocation/calibration remains a team task.
 - D2 rank metrics (Recall@k/MRR) need a qrels/ranked-retrieval export; evidence coverage is implemented for response citations/context spans.
 - No final data/results because the PDF corpus, verified answer key, system adapters and benchmark review are not included in the original zip.
+
+
+## Candidate dataset v1 (2026-12-02)
+
+The repository now includes `data/benchmark/candidates/role2_candidates_v1.jsonl`: 50 source-grounded draft items (10 each for D1–D5) derived from the six NTSB reports in `data/manifest.json`. `review_queue_v1.csv` provides a human review checklist. Candidate evidence points to physical PDF page numbers from `pages.jsonl`.
+
+**These 50 items are unreviewed candidates, not approved gold data.** They are intentionally stored with `split=candidate` and `review_status=unreviewed`; do not calculate or publish benchmark scores from them. In particular, D3 unanswerability claims must be checked against the full corpus (not just the cited summary page), and D4/D5 structured references need a second reviewer. After review, move approved items into group-disjoint dev/test files and set `review_status=approved`. The target remains 10 dev + 50 test per dataset; this candidate batch is a practical first expansion, not completion of that target.
