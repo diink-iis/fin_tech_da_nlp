@@ -72,3 +72,8 @@ streamlit run app/ui.py
 
 Рабочая ветка — `hw3`, созданная от `hw2`. Все новые файлы проекта размещаются
 в `homework_3/`; настройки и зависимости третьей домашки изолируются от предыдущих.
+
+
+## Role 2 benchmark data
+
+A first batch of 50 source-grounded D1–D5 question candidates is in `data/benchmark/candidates/`. See `data/benchmark/README.md` and `docs/benchmark.md`. Candidates are unreviewed and must not be used as final dev/test gold data until human verification.
