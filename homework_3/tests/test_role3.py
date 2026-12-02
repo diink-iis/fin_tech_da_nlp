@@ -115,6 +115,7 @@ class Role3Test(unittest.TestCase):
             with patch("app.role3.E5Encoder", return_value=FixtureEncoder()) as encoder:
                 with patch("app.role3.CrossEncoderReranker", return_value=FixtureReranker()) as reranker:
                     factory.build_assistant("llm_baseline_2")
+                    self.assertEqual(factory.store.get("runway"), self.store.get("runway"))
                     encoder.assert_not_called()
                     reranker.assert_not_called()
                     team_search = factory.retriever("dense")

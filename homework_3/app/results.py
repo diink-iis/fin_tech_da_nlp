@@ -51,7 +51,8 @@ class RunInfo:
     @property
     def missing_links(self) -> list[str]:
         """Fields from docs/CONTRACTS.md §4 that tie the numbers to a configuration."""
-        return [key for key in LINK_FIELDS if not self.config.get(key)]
+        return [key for key in LINK_FIELDS if not self.config.get(key)
+                and not (key == "judge_model" and self.config.get("evaluation_method") == "deterministic")]
 
 
 def _coerce(value: Any) -> Any:

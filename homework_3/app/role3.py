@@ -38,10 +38,9 @@ def _read_chunks(raw: bytes) -> list[Chunk]:
 
 
 @dataclass(frozen=True)
-class _SearchIndex:
+class _Corpus:
     store: ChunkStore
-    dense: DenseRetriever
-    version: str
+    index_version: str
 
 
 class Role3Factory:
@@ -57,7 +56,7 @@ class Role3Factory:
         self.cache_dir = Path(cache_setting) if cache_setting else None
 
     @cached_property
-    def _index(self) -> _SearchIndex:
+    def _corpus(self) -> _Corpus:
         if self.chunks_path is None or not self.corpus_version:
             raise ValueError("RAG requires --chunks and --corpus-version")
         raw = self.chunks_path.read_bytes()
@@ -67,33 +66,41 @@ class Role3Factory:
         device = self.env.get("QA_RETRIEVAL_DEVICE", "cpu")
         config = json.dumps(["dense-bm25-v1", self.corpus_version, model, revision, device]).encode()
         version = "sha256:" + hashlib.sha256(config + b"\0" + raw).hexdigest()
-        encoder = E5Encoder(model, revision=revision, device=device)
-        dense = DenseRetriever(store, encoder, cache_dir=self.cache_dir, encoder_id=encoder.identity)
-        return _SearchIndex(store, dense, version)
+        return _Corpus(store, version)
 
     @property
     def store(self) -> ChunkStore:
-        return self._index.store
+        return self._corpus.store
 
     @property
     def index_version(self) -> str:
-        return self._index.version
+        return self._corpus.index_version
+
+    @cached_property
+    def _dense(self) -> DenseRetriever:
+        store = self.store
+        encoder = E5Encoder(
+            self.env.get("QA_EMBEDDING_MODEL", E5_MODEL),
+            revision=self.env.get("QA_EMBEDDING_REVISION") or None,
+            device=self.env.get("QA_RETRIEVAL_DEVICE", "cpu"),
+        )
+        return DenseRetriever(store, encoder, cache_dir=self.cache_dir, encoder_id=encoder.identity)
 
     @cached_property
     def _hybrid(self) -> HybridRetriever:
-        index = self._index
+        store = self.store
         reranker = CrossEncoderReranker(
             self.env.get("QA_RERANKER_MODEL", RERANKER_MODEL),
             revision=self.env.get("QA_RERANKER_REVISION") or None,
             device=self.env.get("QA_RETRIEVAL_DEVICE", "cpu"),
         )
-        return HybridRetriever(index.store, index.dense, BM25Retriever(index.store), reranker,
+        return HybridRetriever(store, self._dense, BM25Retriever(store), reranker,
                                candidates=int(self.env.get("QA_HYBRID_CANDIDATES", "24")))
 
     def retriever(self, system_id: str) -> Retriever:
         """Load A1/A2 retrieval without an LLM configuration."""
         if system_id == "dense":
-            return self._index.dense
+            return self._dense
         if system_id == "hybrid_rerank":
             return self._hybrid
         raise ValueError(f"System has no retriever: {system_id}")
